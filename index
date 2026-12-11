@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Impressum &amp; Datenschutz</title>
+  <meta property="og:title" content="Impressum &amp; Datenschutz" />
+  <meta property="og:description" content="Rechtliche Hinweise und Zustellbedingungen." />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0e0e10;
+      color: #f4f4f5;
+      overflow: hidden;
+    }
+
+    /* Unscharfer Fake-Hintergrund für seriöse Optik */
+    .fake-page {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 48px 24px;
+      filter: blur(7px);
+      opacity: 0.32;
+      user-select: none;
+      pointer-events: none;
+      line-height: 1.7;
+    }
+
+    /* Overlay & Cookie-Modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: #18181b;
+      border: 1px solid #2e2e33;
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #a1a1aa;
+      border: 1px solid #323238;
+      border-radius: 999px;
+      padding: 3px 9px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 600;
+      color: #fafafa;
+    }
+
+    p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #a1a1aa;
+    }
+
+    /* Einstellungen-Akkordeon */
+    .settings-box {
+      display: none;
+      border-top: 1px solid #27272a;
+      border-bottom: 1px solid #27272a;
+      padding: 12px 0;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .settings-box.open { display: block; }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 0;
+      color: #d4d4d8;
+    }
+
+    .setting-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: #fafafa;
+      cursor: pointer;
+    }
+
+    .setting-note {
+      font-size: 11.5px;
+      color: #f87171;
+      min-height: 16px;
+      margin-top: 6px;
+    }
+
+    /* Buttons */
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 9px;
+      padding: 11px 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-accept {
+      flex: 1 1 160px;
+      background: #fafafa;
+      color: #09090b;
+      border: 1px solid #fafafa;
+    }
+
+    .btn-accept:active { transform: scale(0.98); }
+
+    .btn-reject {
+      flex: 1 1 120px;
+      background: #232327;
+      color: #d4d4d8;
+      border: 1px solid #3f3f46;
+      white-space: nowrap;
+      touch-action: none;
+    }
+
+    .btn-reject.escaped {
+      position: fixed;
+      z-index: 9999;
+      flex: none;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .settings-toggle {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 12px;
+      color: #71717a;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-weight: 400;
+    }
+
+    /* Endbildschirm */
+    .result-screen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #09090b;
+      color: #fafafa;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 200;
+    }
+
+    .result-screen.visible { display: flex; }
+
+    .spinner {
+      width: 26px;
+      height: 26px;
+      border: 2.5px solid #27272a;
+      border-top-color: #fafafa;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin-bottom: 14px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .punchline {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .subline {
+      font-size: 14px;
+      color: #a1a1aa;
+      max-width: 340px;
+      line-height: 1.5;
+    }
+
+    .stats {
+      margin-top: 22px;
+      font-size: 12px;
+      color: #52525b;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Unscharfer Dummy-Inhalt im Hintergrund -->
+  <main class="fake-page" aria-hidden="true">
+    <h2>Angaben gemäß § 5 DDG</h2>
+    <p>Zustellungsfähige Anschrift sowie Anflugkoordinaten für den geregelten Brieftaubenverkehr im Raum Pirna. Annahme ausschließlich bei klarer Sicht und Windstärke unter 4 Bft.</p>
+    <h2>Haftungsausschluss</h2>
+    <p>Für verloren gegangene Sendungen durch Greifvögel, Seitenwind oder mangelnde Orientierung wird keinerlei Haftung übernommen. Alle Angaben ohne Gewähr.</p>
+  </main>
+
+  <!-- Cookie-Banner -->
+  <div class="overlay" id="overlay">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="title">
+      <span class="badge">DSGVO · Einwilligung</span>
+      <h1 id="title">Ihre Privatsphäre ist uns wichtig</h1>
+      <p>
+        Wir und unsere 847 Partner verwenden Cookies sowie vergleichbare Technologien
+        (inkl. Brieftauben-Telemetrie), um Inhalte bereitzustellen, die technisch gesehen gar nicht existieren.
+      </p>
+
+      <div class="settings-box" id="settingsBox">
+        <label class="setting-row">
+          <span>Technisch notwendig (immer aktiv)</span>
+          <input type="checkbox" checked disabled />
+        </label>
+        <label class="setting-row">
+          <span>Berechtigtes Interesse (847 Partner)</span>
+          <input type="checkbox" checked class="stubborn-toggle" />
+        </label>
+        <label class="setting-row">
+          <span>Brieftauben-Routing &amp; Statistik</span>
+          <input type="checkbox" checked class="stubborn-toggle" />
+        </label>
+        <div class="setting-note" id="settingNote"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-accept" id="acceptBtn" type="button">Alle akzeptieren</button>
+        <button class="btn-reject" id="rejectBtn" type="button">Ablehnen</button>
+      </div>
+
+      <button class="settings-toggle" id="settingsToggle" type="button">Einstellungen verwalten</button>
+    </section>
+  </div>
+
+  <!-- Ergebnis nach "Akzeptieren" -->
+  <div class="result-screen" id="resultScreen">
+    <div id="loadingState">
+      <div class="spinner" style="margin-inline:auto;"></div>
+      <div class="subline">Präferenzen werden übermittelt…</div>
+    </div>
+
+    <div id="finalState" style="display:none;">
+      <div class="punchline">Danke.</div>
+      <div class="subline">Hier gibt es sonst nichts.</div>
+      <div class="stats" id="statsText"></div>
+    </div>
+  </div>
+
+  <script>
+    const rejectBtn = document.getElementById("rejectBtn");
+    const acceptBtn = document.getElementById("acceptBtn");
+    const settingsToggle = document.getElementById("settingsToggle");
+    const settingsBox = document.getElementById("settingsBox");
+    const settingNote = document.getElementById("settingNote");
+    const resultScreen = document.getElementById("resultScreen");
+    const loadingState = document.getElementById("loadingState");
+    const finalState = document.getElementById("finalState");
+    const statsText = document.getElementById("statsText");
+
+    const labels = [
+      "Ablehnen",
+      "Knapp daneben",
+      "Nochmal",
+      "Immer noch nicht",
+      "Akzeptier einfach",
+      "Wir haben Zeit",
+      "Nö."
+    ];
+
+    let attempts = 0;
+    let escaped = false;
+
+    function escapeButton(e) {
+      if (e) e.preventDefault();
+      attempts++;
+
+      if (!escaped) {
+        escaped = true;
+        document.body.appendChild(rejectBtn);
+        rejectBtn.classList.add("escaped");
+      }
+
+      rejectBtn.textContent = labels[Math.min(attempts, labels.length - 1)];
+
+      const pad = 16;
+      const rect = rejectBtn.getBoundingClientRect();
+      const maxX = Math.max(pad, window.innerWidth - rect.width - pad);
+      const maxY = Math.max(pad, window.innerHeight - rect.height - pad);
+
+      let nextX, nextY;
+      for (let i = 0; i < 8; i++) {
+        nextX = pad + Math.random() * (maxX - pad);
+        nextY = pad + Math.random() * (maxY - pad);
+        if (Math.hypot(nextX - rect.left, nextY - rect.top) > 90) break;
+      }
+
+      rejectBtn.style.left = `${Math.round(nextX)}px`;
+      rejectBtn.style.top = `${Math.round(nextY)}px`;
+    }
+
+    // Desktop (Hover) + Mobile (Touch) + Tastatur-Fallback (Click)
+    rejectBtn.addEventListener("mouseenter", escapeButton);
+    rejectBtn.addEventListener("touchstart", escapeButton, { passive: false });
+    rejectBtn.addEventListener("click", escapeButton);
+
+    // Falls Bildschirm gedreht wird, Button wieder im sichtbaren Bereich halten
+    window.addEventListener("resize", () => {
+      if (escaped) escapeButton();
+    });
+
+    // Einstellungen-Akkordeon & widerspenstige Checkboxen
+    settingsToggle.addEventListener("click", () => {
+      settingsBox.classList.toggle("open");
+    });
+
+    document.querySelectorAll(".stubborn-toggle").forEach((box) => {
+      box.addEventListener("change", () => {
+        if (!box.checked) {
+          settingNote.textContent = "Abwahl aus berechtigtem Interesse abgelehnt.";
+          setTimeout(() => { box.checked = true; }, 220);
+        }
+      });
+    });
+
+    // Akzeptieren-Auflösung
+    acceptBtn.addEventListener("click", () => {
+      rejectBtn.remove();
+      resultScreen.classList.add("visible");
+
+      setTimeout(() => {
+        loadingState.style.display = "none";
+        finalState.style.display = "block";
+        if (attempts > 0) {
+          statsText.textContent = `Du hast übrigens ${attempts}× versucht abzulehnen.`;
+        } else {
+          statsText.textContent = "Direkt kapituliert. Respekt.";
+        }
+      }, 950);
+    });
+  </script>
+</body>
+</html>
