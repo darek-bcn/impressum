@@ -2,179 +2,355 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Impressum &amp; Datenschutz</title>
   <meta property="og:title" content="Impressum &amp; Datenschutz" />
   <meta property="og:description" content="Rechtliche Hinweise und Zustellbedingungen." />
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg-page: #ffffff;
+      --bg-grouped: #f5f5f7;
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --text-primary: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --text-tertiary: #86868b;
+      --accent: #0071e3;
+      --accent-hover: #0077ed;
+      --accent-active: #006edb;
+      --btn-secondary: #e8e8ed;
+      --btn-secondary-hover: #dcdce2;
+      --ios-green: #34c759;
+      --ios-red: #ff3b30;
+      --separator: rgba(0, 0, 0, 0.09);
+    }
 
-    body {
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
       margin: 0;
       min-height: 100dvh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: #0e0e10;
-      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body.modal-open {
       overflow: hidden;
     }
 
-    /* Unscharfer Fake-Hintergrund für seriöse Optik */
-    .fake-page {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 48px 24px;
-      filter: blur(7px);
-      opacity: 0.32;
-      user-select: none;
-      pointer-events: none;
-      line-height: 1.7;
-    }
-
-    /* Overlay & Cookie-Modal */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+    /* Unscharfer Fake-Hintergrund im Apple-Web-Stil */
+    .fake-nav {
+      height: 44px;
+      background: rgba(251, 251, 253, 0.85);
+      border-bottom: 1px solid var(--separator);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      gap: 28px;
+      font-size: 12px;
+      color: var(--text-primary);
+      filter: blur(4px);
+      opacity: 0.6;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .fake-page {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 56px 24px;
+      filter: blur(6px);
+      opacity: 0.45;
+      user-select: none;
+      pointer-events: none;
+      line-height: 1.65;
+    }
+
+    .fake-page h2 {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 0 0 12px;
+      color: var(--text-primary);
+    }
+
+    .fake-page p {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin: 0 0 32px;
+    }
+
+    /* Frosted-Glass Overlay (scrollbar bei kleinem Viewport) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
       z-index: 100;
     }
 
     .modal {
+      margin: auto;
       width: 100%;
-      max-width: 420px;
-      background: #18181b;
-      border: 1px solid #2e2e33;
-      border-radius: 14px;
-      padding: 24px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 20px;
+      padding: 32px 28px 26px;
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.18),
+        0 2px 8px rgba(0, 0, 0, 0.06);
+      text-align: center;
+      animation: modalIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .badge {
-      display: inline-block;
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #a1a1aa;
-      border: 1px solid #323238;
-      border-radius: 999px;
-      padding: 3px 9px;
-      margin-bottom: 12px;
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
     }
 
-    h1 {
+    /* Apple Privacy Icon */
+    .privacy-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--accent);
+    }
+
+    .modal h1 {
       margin: 0 0 10px;
-      font-size: 19px;
+      font-size: 24px;
       font-weight: 600;
-      color: #fafafa;
+      letter-spacing: -0.022em;
+      line-height: 1.2;
+      color: var(--text-primary);
     }
 
-    p {
-      margin: 0 0 18px;
-      font-size: 13.5px;
-      line-height: 1.55;
-      color: #a1a1aa;
+    .modal .intro {
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
     }
 
-    /* Einstellungen-Akkordeon */
+    /* iOS Inset Grouped Settings */
     .settings-box {
       display: none;
-      border-top: 1px solid #27272a;
-      border-bottom: 1px solid #27272a;
-      padding: 12px 0;
-      margin-bottom: 18px;
-      font-size: 13px;
+      background: var(--bg-grouped);
+      border-radius: 14px;
+      padding: 4px 16px;
+      margin-bottom: 20px;
+      text-align: left;
     }
 
-    .settings-box.open { display: block; }
+    .settings-box.open {
+      display: block;
+    }
 
     .setting-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 7px 0;
-      color: #d4d4d8;
-    }
-
-    .setting-row input {
-      width: 18px;
-      height: 18px;
-      accent-color: #fafafa;
+      gap: 14px;
+      padding: 12px 0;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--separator);
       cursor: pointer;
     }
 
-    .setting-note {
-      font-size: 11.5px;
-      color: #f87171;
-      min-height: 16px;
-      margin-top: 6px;
+    .setting-row:last-of-type {
+      border-bottom: none;
     }
 
-    /* Buttons */
+    .setting-row.disabled {
+      cursor: default;
+    }
+
+    .setting-title {
+      display: block;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .setting-sub {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      margin-top: 2px;
+    }
+
+    /* Echter iOS Toggle Switch */
+    .ios-switch {
+      position: relative;
+      flex-shrink: 0;
+      width: 44px;
+      height: 26px;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .ios-slider {
+      position: absolute;
+      inset: 0;
+      background: #d1d1d6;
+      border-radius: 980px;
+      transition: background 0.22s ease;
+    }
+
+    .ios-slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 2px;
+      top: 2px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2), 0 0 1px rgba(0, 0, 0, 0.1);
+      transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    .ios-switch input:checked + .ios-slider {
+      background: var(--ios-green);
+    }
+
+    .ios-switch input:checked + .ios-slider::before {
+      transform: translateX(18px);
+    }
+
+    .ios-switch input:disabled + .ios-slider {
+      opacity: 0.42;
+    }
+
+    .setting-note {
+      font-size: 12px;
+      color: var(--ios-red);
+      padding: 0 0 10px;
+      min-height: 16px;
+      display: none;
+    }
+
+    .setting-note.visible {
+      display: block;
+    }
+
+    /* Buttons im Apple Pill-Stil */
     .actions {
       display: flex;
+      flex-direction: column;
       gap: 10px;
-      flex-wrap: wrap;
     }
 
     button {
       font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      border-radius: 9px;
-      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      border-radius: 980px;
+      padding: 12px 22px;
       cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
+      border: none;
+      transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
     }
 
     .btn-accept {
-      flex: 1 1 160px;
-      background: #fafafa;
-      color: #09090b;
-      border: 1px solid #fafafa;
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
     }
 
-    .btn-accept:active { transform: scale(0.98); }
+    .btn-accept:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-accept:active {
+      background: var(--accent-active);
+      transform: scale(0.985);
+    }
 
     .btn-reject {
-      flex: 1 1 120px;
-      background: #232327;
-      color: #d4d4d8;
-      border: 1px solid #3f3f46;
+      width: 100%;
+      background: var(--btn-secondary);
+      color: var(--text-primary);
       white-space: nowrap;
       touch-action: none;
     }
 
+    .btn-reject:hover {
+      background: var(--btn-secondary-hover);
+    }
+
     .btn-reject.escaped {
       position: fixed;
+      width: auto;
+      min-width: 120px;
       z-index: 9999;
-      flex: none;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+      transition:
+        left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+        background 0.15s ease;
     }
 
     .settings-toggle {
-      display: inline-block;
-      margin-top: 14px;
-      font-size: 12px;
-      color: #71717a;
-      text-decoration: underline;
-      cursor: pointer;
-      background: none;
-      border: none;
-      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 16px;
+      font-size: 13px;
       font-weight: 400;
+      color: var(--accent);
+      background: none;
+      padding: 4px 8px;
+      border-radius: 6px;
     }
 
-    /* Endbildschirm */
+    .settings-toggle:hover {
+      text-decoration: underline;
+    }
+
+    .chevron {
+      display: inline-block;
+      font-size: 14px;
+      line-height: 1;
+      transition: transform 0.2s ease;
+    }
+
+    .settings-toggle[aria-expanded="true"] .chevron {
+      transform: rotate(90deg);
+    }
+
+    /* Endbildschirm im minimalistischen Apple-Stil */
     .result-screen {
       display: none;
       position: fixed;
       inset: 0;
-      background: #09090b;
-      color: #fafafa;
+      background: var(--bg-grouped);
+      color: var(--text-primary);
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -183,43 +359,55 @@
       z-index: 200;
     }
 
-    .result-screen.visible { display: flex; }
-
-    .spinner {
-      width: 26px;
-      height: 26px;
-      border: 2.5px solid #27272a;
-      border-top-color: #fafafa;
-      border-radius: 50%;
-      animation: spin 0.75s linear infinite;
-      margin-bottom: 14px;
+    .result-screen.visible {
+      display: flex;
     }
 
-    @keyframes spin { to { transform: rotate(360deg); } }
+    /* Authentischer iOS/macOS 12-Strich Activity Indicator */
+    .ios-spinner {
+      width: 28px;
+      height: 28px;
+      margin: 0 auto 14px;
+      animation: iosSpin 0.9s steps(12, end) infinite;
+    }
+
+    @keyframes iosSpin {
+      to { transform: rotate(360deg); }
+    }
 
     .punchline {
-      font-size: 22px;
+      font-size: 32px;
       font-weight: 600;
+      letter-spacing: -0.025em;
       margin-bottom: 8px;
+      color: var(--text-primary);
     }
 
     .subline {
-      font-size: 14px;
-      color: #a1a1aa;
-      max-width: 340px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 320px;
       line-height: 1.5;
     }
 
     .stats {
-      margin-top: 22px;
-      font-size: 12px;
-      color: #52525b;
+      margin-top: 24px;
+      font-size: 12.5px;
+      color: var(--text-tertiary);
     }
   </style>
 </head>
-<body>
+<body class="modal-open">
 
   <!-- Unscharfer Dummy-Inhalt im Hintergrund -->
+  <nav class="fake-nav" aria-hidden="true">
+    <span>Übersicht</span>
+    <span>Impressum</span>
+    <span>Datenschutz</span>
+    <span>Brieftauben</span>
+    <span>Support</span>
+  </nav>
+
   <main class="fake-page" aria-hidden="true">
     <h2>Angaben gemäß § 5 DDG</h2>
     <p>Zustellungsfähige Anschrift sowie Anflugkoordinaten für den geregelten Brieftaubenverkehr im Raum Pirna. Annahme ausschließlich bei klarer Sicht und Windstärke unter 4 Bft.</p>
@@ -227,30 +415,57 @@
     <p>Für verloren gegangene Sendungen durch Greifvögel, Seitenwind oder mangelnde Orientierung wird keinerlei Haftung übernommen. Alle Angaben ohne Gewähr.</p>
   </main>
 
-  <!-- Cookie-Banner -->
+  <!-- Cookie-Banner im Apple-Privacy-Look -->
   <div class="overlay" id="overlay">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="title">
-      <span class="badge">DSGVO · Einwilligung</span>
-      <h1 id="title">Ihre Privatsphäre ist uns wichtig</h1>
-      <p>
+      <div class="privacy-icon" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="40" height="40" fill="none">
+          <path d="M20 4L7 9.5V19.2C7 27.6 12.5 34.4 20 37C27.5 34.4 33 27.6 33 19.2V9.5L20 4Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M15.5 20.2L18.6 23.3L25 16.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+
+      <h1 id="title">Datenschutz &amp; Cookies</h1>
+      <p class="intro">
         Wir und unsere 847 Partner verwenden Cookies sowie vergleichbare Technologien,
         um Inhalte bereitzustellen, die technisch gesehen gar nicht existieren.
       </p>
 
       <div class="settings-box" id="settingsBox">
-        <label class="setting-row">
-          <span>Technisch notwendig (immer aktiv)</span>
-          <input type="checkbox" checked disabled />
+        <label class="setting-row disabled">
+          <span>
+            <span class="setting-title">Technisch notwendig</span>
+            <span class="setting-sub">Immer aktiv</span>
+          </span>
+          <span class="ios-switch">
+            <input type="checkbox" checked disabled />
+            <span class="ios-slider"></span>
+          </span>
         </label>
+
         <label class="setting-row">
-          <span>Berechtigtes Interesse (847 Partner)</span>
-          <input type="checkbox" checked class="stubborn-toggle" />
+          <span>
+            <span class="setting-title">Berechtigtes Interesse</span>
+            <span class="setting-sub">847 ausgewählte Partner</span>
+          </span>
+          <span class="ios-switch">
+            <input type="checkbox" checked class="stubborn-toggle" />
+            <span class="ios-slider"></span>
+          </span>
         </label>
+
         <label class="setting-row">
-          <span>Brieftauben-Routing &amp; Statistik</span>
-          <input type="checkbox" checked class="stubborn-toggle" />
+          <span>
+            <span class="setting-title">Brieftauben-Routing</span>
+            <span class="setting-sub">Telemetrie &amp; Flugstatistik</span>
+          </span>
+          <span class="ios-switch">
+            <input type="checkbox" checked class="stubborn-toggle" />
+            <span class="ios-slider"></span>
+          </span>
         </label>
-        <div class="setting-note" id="settingNote"></div>
+
+        <div class="setting-note" id="settingNote" role="status" aria-live="polite"></div>
       </div>
 
       <div class="actions">
@@ -258,15 +473,33 @@
         <button class="btn-reject" id="rejectBtn" type="button">Ablehnen</button>
       </div>
 
-      <button class="settings-toggle" id="settingsToggle" type="button">Einstellungen verwalten</button>
+      <button class="settings-toggle" id="settingsToggle" type="button" aria-expanded="false" aria-controls="settingsBox">
+        <span>Cookie-Einstellungen verwalten</span>
+        <span class="chevron" aria-hidden="true">›</span>
+      </button>
     </section>
   </div>
 
   <!-- Ergebnis nach "Akzeptieren" -->
   <div class="result-screen" id="resultScreen">
     <div id="loadingState">
-      <div class="spinner" style="margin-inline:auto;"></div>
-      <div class="subline">Präferenzen werden übermittelt…</div>
+      <svg class="ios-spinner" viewBox="0 0 28 28" aria-hidden="true">
+        <g stroke="#86868b" stroke-width="2.4" stroke-linecap="round">
+          <line x1="14" y1="2.5" x2="14" y2="7" opacity="1" />
+          <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(30 14 14)" opacity="0.91" />
+          <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(60 14 14)" opacity="0.83" />
+          <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(90 14 14)" opacity="0.75" />
+          <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(120 14 14)" opacity="0.66" />
+          <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(150 14 14)" opacity="0.58" />
+          <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(180 14 14)" opacity="0.50" />
+          <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(210 14 14)" opacity="0.41" />
+          <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(240 14 14)" opacity="0.33" />
+          <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(270 14 14)" opacity="0.25" />
+          <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(300 14 14)" opacity="0.18" />
+          <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(330 14 14)" opacity="0.12" />
+        </g>
+      </svg>
+      <div class="subline">Einstellungen werden gesichert …</div>
     </div>
 
     <div id="finalState" style="display:none;">
@@ -277,6 +510,7 @@
   </div>
 
   <script>
+    const overlay = document.getElementById("overlay");
     const rejectBtn = document.getElementById("rejectBtn");
     const acceptBtn = document.getElementById("acceptBtn");
     const settingsToggle = document.getElementById("settingsToggle");
@@ -297,57 +531,111 @@
       "Nö."
     ];
 
+    const PAD = 16;
+    const COOLDOWN_MS = 140;
+
     let attempts = 0;
     let escaped = false;
+    let lastEscapeTime = 0;
 
-    function escapeButton(e) {
-      if (e) e.preventDefault();
-      attempts++;
+    function getViewport() {
+      const vv = window.visualViewport;
+      return {
+        width: vv ? vv.width : window.innerWidth,
+        height: vv ? vv.height : window.innerHeight
+      };
+    }
 
-      if (!escaped) {
-        escaped = true;
-        document.body.appendChild(rejectBtn);
-        rejectBtn.classList.add("escaped");
-      }
-
-      rejectBtn.textContent = labels[Math.min(attempts, labels.length - 1)];
-
-      const pad = 16;
+    function moveButtonRandomly(originX, originY) {
+      const { width, height } = getViewport();
       const rect = rejectBtn.getBoundingClientRect();
-      const maxX = Math.max(pad, window.innerWidth - rect.width - pad);
-      const maxY = Math.max(pad, window.innerHeight - rect.height - pad);
+      const maxX = Math.max(PAD, width - rect.width - PAD);
+      const maxY = Math.max(PAD, height - rect.height - PAD);
 
-      let nextX, nextY;
-      for (let i = 0; i < 8; i++) {
-        nextX = pad + Math.random() * (maxX - pad);
-        nextY = pad + Math.random() * (maxY - pad);
-        if (Math.hypot(nextX - rect.left, nextY - rect.top) > 90) break;
+      let nextX = PAD;
+      let nextY = PAD;
+
+      for (let i = 0; i < 12; i++) {
+        nextX = PAD + Math.random() * (maxX - PAD);
+        nextY = PAD + Math.random() * (maxY - PAD);
+        if (Math.hypot(nextX - originX, nextY - originY) > 100) break;
       }
 
       rejectBtn.style.left = `${Math.round(nextX)}px`;
       rejectBtn.style.top = `${Math.round(nextY)}px`;
     }
 
-    // Desktop (Hover) + Mobile (Touch) + Tastatur-Fallback (Click)
-    rejectBtn.addEventListener("mouseenter", escapeButton);
-    rejectBtn.addEventListener("touchstart", escapeButton, { passive: false });
-    rejectBtn.addEventListener("click", escapeButton);
+    function clampToViewport() {
+      if (!escaped) return;
+      const { width, height } = getViewport();
+      const rect = rejectBtn.getBoundingClientRect();
+      const maxX = Math.max(PAD, width - rect.width - PAD);
+      const maxY = Math.max(PAD, height - rect.height - PAD);
 
-    // Falls Bildschirm gedreht wird, Button wieder im sichtbaren Bereich halten
-    window.addEventListener("resize", () => {
-      if (escaped) escapeButton();
+      const clampedX = Math.min(Math.max(PAD, rect.left), maxX);
+      const clampedY = Math.min(Math.max(PAD, rect.top), maxY);
+
+      rejectBtn.style.left = `${Math.round(clampedX)}px`;
+      rejectBtn.style.top = `${Math.round(clampedY)}px`;
+    }
+
+    function handleEscape(e) {
+      if (e) e.preventDefault();
+
+      const now = performance.now();
+      if (now - lastEscapeTime < COOLDOWN_MS) return;
+      lastEscapeTime = now;
+
+      attempts++;
+      const prevRect = rejectBtn.getBoundingClientRect();
+
+      if (!escaped) {
+        escaped = true;
+        // Startposition exakt einfrieren, damit der erste Sprung flüssig gleitet
+        rejectBtn.style.left = `${Math.round(prevRect.left)}px`;
+        rejectBtn.style.top = `${Math.round(prevRect.top)}px`;
+        document.body.appendChild(rejectBtn);
+        rejectBtn.classList.add("escaped");
+        rejectBtn.offsetWidth; // Reflow erzwingen für sanfte Transition
+      }
+
+      // Text zuerst aktualisieren, damit die neue Button-Breite exakt gemessen wird
+      rejectBtn.textContent = labels[Math.min(attempts, labels.length - 1)];
+      moveButtonRandomly(prevRect.left, prevRect.top);
+    }
+
+    // Saubere Event-Trennung: Maus (Hover), Touch (sofort bei Berührung), Tastatur (Click)
+    rejectBtn.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") handleEscape(e);
     });
+    rejectBtn.addEventListener("touchstart", handleEscape, { passive: false });
+    rejectBtn.addEventListener("click", handleEscape);
 
-    // Einstellungen-Akkordeon & widerspenstige Checkboxen
+    // Bei Größenänderung / Drehen nur im sichtbaren Bereich halten (ohne attempts hochzuzählen)
+    window.addEventListener("resize", clampToViewport);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", clampToViewport);
+    }
+
+    // Einstellungen-Akkordeon
     settingsToggle.addEventListener("click", () => {
-      settingsBox.classList.toggle("open");
+      const isOpen = settingsBox.classList.toggle("open");
+      settingsToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
+    // Widerspenstige iOS-Schalter (mit sauberem Timer pro Schalter)
+    const toggleTimers = new WeakMap();
     document.querySelectorAll(".stubborn-toggle").forEach((box) => {
       box.addEventListener("change", () => {
         if (!box.checked) {
-          settingNote.textContent = "Abwahl aus berechtigtem Interesse abgelehnt.";
-          setTimeout(() => { box.checked = true; }, 220);
+          settingNote.textContent = "Abwahl aus berechtigtem Interesse nicht möglich.";
+          settingNote.classList.add("visible");
+
+          clearTimeout(toggleTimers.get(box));
+          const id = setTimeout(() => {
+            box.checked = true;
+          }, 260);
+          toggleTimers.set(box, id);
         }
       });
     });
@@ -355,6 +643,7 @@
     // Akzeptieren-Auflösung
     acceptBtn.addEventListener("click", () => {
       rejectBtn.remove();
+      overlay.style.display = "none";
       resultScreen.classList.add("visible");
 
       setTimeout(() => {
