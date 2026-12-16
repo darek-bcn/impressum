@@ -28,6 +28,12 @@
       --border-card: rgba(0, 0, 0, 0.06);
       --shadow-card: 0 24px 64px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.06);
 
+      /* Native iOS Sheet Tokens */
+      --sheet-bg: #f2f2f7;
+      --sheet-nav-bg: rgba(242, 242, 247, 0.86);
+      --sheet-group-bg: #ffffff;
+      --sheet-grabber: rgba(60, 60, 67, 0.28);
+
       --text-primary: #1d1d1f;
       --text-secondary: #6e6e73;
       --text-tertiary: #86868b;
@@ -51,8 +57,7 @@
       --switch-off: #d1d1d6;
       --ios-green: #34c759;
       --ios-red: #ff3b30;
-      --ios-amber-bg: rgba(255, 149, 0, 0.14);
-      --ios-amber-text: #b25e00;
+      --ios-orange: #c96a00;
       --separator: rgba(0, 0, 0, 0.09);
       --track-bg: rgba(0, 0, 0, 0.08);
     }
@@ -68,6 +73,11 @@
         --bg-overlay: rgba(0, 0, 0, 0.62);
         --border-card: rgba(255, 255, 255, 0.12);
         --shadow-card: 0 28px 72px rgba(0, 0, 0, 0.65), 0 2px 10px rgba(0, 0, 0, 0.35);
+
+        --sheet-bg: #1c1c1e;
+        --sheet-nav-bg: rgba(28, 28, 30, 0.86);
+        --sheet-group-bg: #2c2c2e;
+        --sheet-grabber: rgba(235, 235, 245, 0.28);
 
         --text-primary: #f5f5f7;
         --text-secondary: #a1a1a6;
@@ -92,8 +102,7 @@
         --switch-off: #39393d;
         --ios-green: #30d158;
         --ios-red: #ff453a;
-        --ios-amber-bg: rgba(255, 159, 10, 0.2);
-        --ios-amber-text: #ffd426;
+        --ios-orange: #ff9f0a;
         --separator: rgba(255, 255, 255, 0.12);
         --track-bg: rgba(255, 255, 255, 0.12);
       }
@@ -189,16 +198,23 @@
 
     .modal:focus,
     .captcha-modal:focus,
-    .complaint-modal:focus,
+    .ios-sheet:focus,
     .result-screen:focus,
     .final-end-screen:focus,
-    .punchline:focus {
+    .punchline:focus,
+    .final-end-title:focus,
+    .sheet-done-title:focus {
       outline: none;
     }
 
     @keyframes modalIn {
       from { opacity: 0; transform: scale(0.96) translateY(8px); }
       to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(20px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     @keyframes modalShake {
@@ -501,11 +517,10 @@
       padding: 12px 22px;
       cursor: pointer;
       border: none;
-      transition: background 0.15s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
+      transition: background 0.15s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, opacity 0.15s ease;
     }
 
-    button:focus-visible,
-    textarea:focus-visible {
+    button:focus-visible {
       outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
@@ -608,7 +623,7 @@
       transform: rotate(90deg);
     }
 
-    /* Sekundäre Overlays (CAPTCHA & Beschwerdeformular) */
+    /* Sekundäre Overlays (CAPTCHA & Beschwerde-Sheet) */
     .sub-overlay {
       display: none;
       position: fixed;
@@ -626,8 +641,7 @@
       display: flex;
     }
 
-    .captcha-modal,
-    .complaint-modal {
+    .captcha-modal {
       margin: auto;
       width: 100%;
       max-width: 404px;
@@ -815,102 +829,247 @@
       color: var(--text-secondary);
     }
 
-    /* Offizielles Beschwerdeformular */
-    .complaint-card {
-      background: var(--bg-grouped);
-      border-radius: 14px;
-      padding: 2px 14px;
-      margin-bottom: 14px;
+    /* --- Authentisches Apple iOS/macOS Sheet für das Beschwerdeformular --- */
+    .ios-sheet {
+      margin: auto;
+      width: 100%;
+      max-width: 440px;
+      max-height: min(86dvh, 680px);
+      display: flex;
+      flex-direction: column;
+      background: var(--sheet-bg);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      text-align: left;
+      animation: sheetIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .complaint-row {
+    .ios-sheet-header {
+      flex-shrink: 0;
+      background: var(--sheet-nav-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--separator);
+      padding-top: 8px;
+    }
+
+    .ios-sheet-grabber {
+      width: 36px;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--sheet-grabber);
+      margin: 0 auto 4px;
+    }
+
+    .ios-sheet-navbar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 8px 4px;
+    }
+
+    .ios-nav-btn {
+      background: none;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--link-color);
+      line-height: 1;
+      justify-self: start;
+    }
+
+    .ios-nav-btn:hover {
+      opacity: 0.72;
+    }
+
+    .ios-nav-btn.primary {
+      font-weight: 600;
+      justify-self: end;
+    }
+
+    .ios-nav-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ios-sheet-nav-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    .ios-sheet-body {
+      overflow-y: auto;
+      padding: 20px 16px 24px;
+      overscroll-behavior: contain;
+    }
+
+    .ios-section {
+      margin-bottom: 22px;
+    }
+
+    .ios-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .ios-section-header {
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding: 0 16px 7px;
+      margin: 0;
+    }
+
+    .ios-inset-group {
+      background: var(--sheet-group-bg);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .ios-list-row {
+      position: relative;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 10px 0;
-      font-size: 12.5px;
-      border-bottom: 1px solid var(--separator);
+      gap: 16px;
+      min-height: 44px;
+      padding: 11px 16px;
+      font-size: 14.5px;
+      line-height: 1.35;
     }
 
-    .complaint-row:last-child {
-      border-bottom: none;
+    /* Klassische 16px-eingerückte iOS-Trennlinie */
+    .ios-list-row + .ios-list-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 0;
+      height: 1px;
+      background: var(--separator);
     }
 
-    .complaint-key {
-      color: var(--text-secondary);
+    .ios-row-label {
+      color: var(--text-primary);
+      font-weight: 400;
       flex-shrink: 0;
     }
 
-    .complaint-val {
-      color: var(--text-primary);
-      font-weight: 500;
+    .ios-row-value {
+      color: var(--text-secondary);
+      font-weight: 400;
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
 
-    .status-pill {
+    .ios-status-inline {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 600;
-      background: var(--ios-amber-bg);
-      color: var(--ios-amber-text);
-    }
-
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: currentColor;
-    }
-
-    .complaint-field-label {
-      display: block;
-      font-size: 12px;
+      color: var(--ios-orange);
       font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
     }
 
-    .complaint-textarea {
+    .ios-group-textarea {
+      display: block;
       width: 100%;
-      min-height: 66px;
-      resize: vertical;
-      font-family: inherit;
-      font-size: 13px;
-      line-height: 1.45;
+      min-height: 84px;
+      border: none;
+      resize: none;
+      background: transparent;
       color: var(--text-primary);
-      background: var(--bg-grouped);
-      border: 1px solid var(--separator);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
+      font-family: inherit;
+      font-size: 14.5px;
+      line-height: 1.45;
+      padding: 12px 16px;
     }
 
-    .complaint-receipt {
+    .ios-group-textarea::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .ios-group-textarea:focus {
+      outline: none;
+    }
+
+    .ios-inset-group:focus-within {
+      box-shadow: 0 0 0 2px var(--focus-ring);
+    }
+
+    .ios-section-footer {
+      font-size: 12px;
+      line-height: 1.42;
+      color: var(--text-tertiary);
+      padding: 7px 16px 0;
+      margin: 0;
+    }
+
+    /* Apple-Bestätigungsansicht im Sheet */
+    .ios-sheet-confirm {
       display: none;
-      background: var(--bg-grouped);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-      font-size: 13px;
-      line-height: 1.5;
+      text-align: center;
+      padding: 12px 4px 6px;
+      animation: modalIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ios-sheet-confirm.visible {
+      display: block;
+    }
+
+    .sheet-done-badge {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: rgba(52, 199, 89, 0.14);
+      color: var(--ios-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sheet-done-title {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .sheet-done-sub {
+      margin: 0 auto 20px;
+      max-width: 310px;
+      font-size: 13.5px;
+      line-height: 1.48;
       color: var(--text-secondary);
     }
 
-    .complaint-receipt.visible {
-      display: block;
+    .ios-sheet-confirm .ios-inset-group {
+      text-align: left;
+      margin-bottom: 18px;
     }
 
-    .complaint-receipt strong {
-      display: block;
-      color: var(--text-primary);
-      margin-bottom: 4px;
-      font-size: 13.5px;
+    .sheet-done-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 12px 20px;
+    }
+
+    .sheet-done-btn:hover {
+      background: var(--accent-hover);
     }
 
     /* Dezente iOS-Toast-Meldung */
@@ -1329,53 +1488,97 @@
     </section>
   </div>
 
-  <!-- Offizielles Beschwerdeformular -->
+  <!-- Offizielles Beschwerdeformular im authentischen Apple-Sheet-Design -->
   <div class="sub-overlay" id="complaintOverlay">
-    <section class="complaint-modal" id="complaintModal" role="dialog" aria-modal="true" aria-labelledby="complaintTitle" tabindex="-1">
-      <div class="sheet-eyebrow">Datenschutzstelle · Abt. XIV</div>
-      <h2 class="sheet-title" id="complaintTitle">Offizielles Beschwerdeformular</h2>
-      <p class="sheet-sub">Ihr Anliegen wird in strikt chronologischer Reihenfolge bearbeitet.</p>
+    <section class="ios-sheet" id="complaintModal" role="dialog" aria-modal="true" aria-labelledby="complaintTitle" tabindex="-1">
+      <header class="ios-sheet-header">
+        <div class="ios-sheet-grabber" aria-hidden="true"></div>
+        <div class="ios-sheet-navbar">
+          <button class="ios-nav-btn" id="complaintCloseBtn" type="button">Abbrechen</button>
+          <h2 class="ios-sheet-nav-title" id="complaintTitle">Beschwerde</h2>
+          <button class="ios-nav-btn primary" id="complaintSubmitBtn" type="button">Senden</button>
+        </div>
+      </header>
 
-      <div class="complaint-card">
-        <div class="complaint-row">
-          <span class="complaint-key">Vorgangsnummer</span>
-          <span class="complaint-val" id="caseNumberVal">DSGVO-2026-847-PIR</span>
-        </div>
-        <div class="complaint-row">
-          <span class="complaint-key">Zuständiger Sachbearbeiter</span>
-          <span class="complaint-val">H. Taubenschlag (im Urlaub)</span>
-        </div>
-        <div class="complaint-row">
-          <span class="complaint-key">Bearbeitungsdauer</span>
-          <span class="complaint-val">847 Werktage</span>
-        </div>
-        <div class="complaint-row">
-          <span class="complaint-key">Status</span>
-          <span class="complaint-val">
-            <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>In Prüfung</span>
-          </span>
-        </div>
-        <div class="complaint-row">
-          <span class="complaint-key">Beschwerdegrund</span>
-          <span class="complaint-val">Ablehnung der Einwilligung</span>
-        </div>
-      </div>
+      <div class="ios-sheet-body">
+        <!-- Formularansicht (iOS Inset Grouped List) -->
+        <div id="complaintFormBody">
+          <div class="ios-section">
+            <h3 class="ios-section-header">Vorgangsdaten</h3>
+            <div class="ios-inset-group">
+              <div class="ios-list-row">
+                <span class="ios-row-label">Vorgangsnummer</span>
+                <span class="ios-row-value" id="caseNumberVal">DSGVO-2026-847-PIR</span>
+              </div>
+              <div class="ios-list-row">
+                <span class="ios-row-label">Sachbearbeiter</span>
+                <span class="ios-row-value">H. Taubenschlag (im Urlaub)</span>
+              </div>
+              <div class="ios-list-row">
+                <span class="ios-row-label">Bearbeitungsdauer</span>
+                <span class="ios-row-value">847 Werktage</span>
+              </div>
+              <div class="ios-list-row">
+                <span class="ios-row-label">Status</span>
+                <span class="ios-row-value">
+                  <span class="ios-status-inline">
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                      <circle cx="8" cy="8" r="6.2" />
+                      <path d="M8 4.6V8l2.2 1.4" />
+                    </svg>
+                    In Prüfung
+                  </span>
+                </span>
+              </div>
+              <div class="ios-list-row">
+                <span class="ios-row-label">Beschwerdegrund</span>
+                <span class="ios-row-value">Ablehnung der Einwilligung</span>
+              </div>
+            </div>
+            <p class="ios-section-footer">
+              Ihr Vorgang wird in strikt chronologischer Reihenfolge bearbeitet.
+            </p>
+          </div>
 
-      <div id="complaintFormBody">
-        <label class="complaint-field-label" for="complaintText">Ergänzende Begründung (optional)</label>
-        <textarea class="complaint-textarea" id="complaintText" placeholder="Wird bei Einreichung automatisch auf 0 Zeichen gekürzt …"></textarea>
-      </div>
+          <div class="ios-section">
+            <label class="ios-section-header" for="complaintText" style="display:block;">Ergänzende Begründung</label>
+            <div class="ios-inset-group">
+              <textarea class="ios-group-textarea" id="complaintText" placeholder="Optional – wird bei Übermittlung auf 0 Zeichen gekürzt"></textarea>
+            </div>
+            <p class="ios-section-footer">
+              Rückfragen zu laufenden Vorgängen sind ausschließlich per Fax an die Datenschutzstelle (Abt. XIV) möglich.
+            </p>
+          </div>
+        </div>
 
-      <div class="complaint-receipt" id="complaintReceipt" role="status" aria-live="polite">
-        <strong>Beschwerde ordnungsgemäß entgegengenommen.</strong>
-        Ihre Eingabe wurde unter derselben Vorgangsnummer archiviert. Die Bearbeitungsdauer beträgt weiterhin 847 Werktage. Status: In Prüfung.
-      </div>
+        <!-- Saubere Apple-Bestätigungsansicht nach dem Absenden -->
+        <div class="ios-sheet-confirm" id="complaintReceipt" role="status" aria-live="polite">
+          <div class="sheet-done-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+          </div>
+          <h3 class="sheet-done-title" id="complaintDoneTitle" tabindex="-1">Beschwerde eingereicht</h3>
+          <p class="sheet-done-sub">
+            Ihre Eingabe wurde unter derselben Vorgangsnummer archiviert. Die Einwilligung bleibt während der Prüfung aktiv.
+          </p>
 
-      <div class="sheet-actions">
-        <button class="sheet-primary-btn" id="complaintSubmitBtn" type="button">Beschwerde einreichen</button>
-        <div class="sheet-footer-row">
-          <button class="sheet-cancel-btn" id="complaintCloseBtn" type="button">Schließen</button>
-          <span style="font-size:11.5px;color:var(--text-tertiary);">Rückfragen nur per Fax</span>
+          <div class="ios-inset-group">
+            <div class="ios-list-row">
+              <span class="ios-row-label">Vorgangsnummer</span>
+              <span class="ios-row-value" id="caseNumberReceiptVal">DSGVO-2026-847-PIR</span>
+            </div>
+            <div class="ios-list-row">
+              <span class="ios-row-label">Bearbeitungsdauer</span>
+              <span class="ios-row-value">847 Werktage</span>
+            </div>
+            <div class="ios-list-row">
+              <span class="ios-row-label">Status</span>
+              <span class="ios-row-value">In Prüfung</span>
+            </div>
+          </div>
+
+          <button class="sheet-done-btn" id="complaintDoneBtn" type="button">Fertig</button>
         </div>
       </div>
     </section>
@@ -1513,11 +1716,14 @@
     const complaintOverlay = document.getElementById("complaintOverlay");
     const complaintModal = document.getElementById("complaintModal");
     const caseNumberVal = document.getElementById("caseNumberVal");
+    const caseNumberReceiptVal = document.getElementById("caseNumberReceiptVal");
     const complaintFormBody = document.getElementById("complaintFormBody");
     const complaintText = document.getElementById("complaintText");
     const complaintReceipt = document.getElementById("complaintReceipt");
+    const complaintDoneTitle = document.getElementById("complaintDoneTitle");
     const complaintSubmitBtn = document.getElementById("complaintSubmitBtn");
     const complaintCloseBtn = document.getElementById("complaintCloseBtn");
+    const complaintDoneBtn = document.getElementById("complaintDoneBtn");
 
     const iosToast = document.getElementById("iosToast");
     const resultScreen = document.getElementById("resultScreen");
@@ -1597,6 +1803,7 @@
     let partnerResetTimer = null;
     let captchaTimer = null;
     let captchaRefreshTimer = null;
+    let complaintSubmitTimer = null;
     let syncTimers = [];
     let currentScreen = "modal"; // "modal" | "result" | "finalEnd"
     let captchaOpen = false;
@@ -1605,8 +1812,9 @@
     let lastFocusBeforeComplaint = null;
 
     // Session-Vorgangsnummer fürs Beschwerdeformular
-    const caseSuffix = String(100 + Math.floor(Math.random() * 900));
-    caseNumberVal.textContent = `DSGVO-2026-847-${caseSuffix}`;
+    const caseNumber = `DSGVO-2026-847-${100 + Math.floor(Math.random() * 900)}`;
+    caseNumberVal.textContent = caseNumber;
+    caseNumberReceiptVal.textContent = caseNumber;
 
     /* --- Sauberer Fisher-Yates-Shuffle --- */
     function shuffleCopy(list) {
@@ -1729,7 +1937,7 @@
       }
     }
 
-    /* --- Klon-Falle ab Versuch 5 (saubere Pointer-Events ohne Doppel-Auslösung) --- */
+    /* --- Klon-Falle ab Versuch 5 --- */
     function spawnCloneAt(left, top, labelText, scaleVal) {
       if (cloneBtn) return;
 
@@ -1783,7 +1991,6 @@
       });
 
       btn.addEventListener("click", (e) => {
-        // Nachlaufenden synthetischen Touch-Click ignorieren
         if (performance.now() - lastTouchPointerTime < 500) {
           e.preventDefault();
           return;
@@ -1793,7 +2000,7 @@
       });
     }
 
-    /* --- Unlösbares, aber auswahl-sensitives 3×3-CAPTCHA --- */
+    /* --- Unlösbares, auswahl-sensitives 3×3-CAPTCHA --- */
     const captchaPool = [
       { label: "Brieftaube", icon: '<path d="M4 16c4-1 7-4 9-8 1 2 3 3 6 3-1 3-3 5-6 6l3 3h-5l-2-2c-2 0-4-1-5-2z"/>' },
       { label: "Cookie-Krümel", icon: '<circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="9.5" r="1" fill="currentColor"/><circle cx="11.5" cy="14.5" r="1" fill="currentColor"/>' },
@@ -1930,21 +2137,27 @@
       completeAccept(false);
     });
 
-    /* --- Offizielles Beschwerdeformular --- */
+    /* --- Offizielles Beschwerdeformular (Apple iOS Sheet) --- */
     function openComplaintModal(triggerEl) {
+      clearTimeout(complaintSubmitTimer);
       lastFocusBeforeComplaint = triggerEl || document.activeElement;
       complaintOpen = true;
+
       complaintFormBody.style.display = "block";
       complaintReceipt.classList.remove("visible");
-      complaintSubmitBtn.style.display = "block";
+      complaintCloseBtn.style.visibility = "visible";
+      complaintCloseBtn.textContent = "Abbrechen";
+      complaintSubmitBtn.style.visibility = "visible";
       complaintSubmitBtn.disabled = false;
-      complaintSubmitBtn.textContent = "Beschwerde einreichen";
+      complaintSubmitBtn.textContent = "Senden";
+
       complaintOverlay.classList.add("visible");
       syncInertState();
       complaintModal.focus();
     }
 
     function closeComplaintModal() {
+      clearTimeout(complaintSubmitTimer);
       complaintOpen = false;
       complaintOverlay.classList.remove("visible");
       syncInertState();
@@ -1957,13 +2170,22 @@
     openComplaintFromResultBtn.addEventListener("click", () => openComplaintModal(openComplaintFromResultBtn));
     openComplaintFromFinalBtn.addEventListener("click", () => openComplaintModal(openComplaintFromFinalBtn));
     complaintCloseBtn.addEventListener("click", closeComplaintModal);
+    complaintDoneBtn.addEventListener("click", closeComplaintModal);
 
     complaintSubmitBtn.addEventListener("click", () => {
-      complaintText.value = "";
-      complaintFormBody.style.display = "none";
-      complaintReceipt.classList.add("visible");
-      complaintSubmitBtn.style.display = "none";
-      complaintCloseBtn.focus();
+      if (complaintSubmitBtn.disabled) return;
+      complaintSubmitBtn.disabled = true;
+      complaintSubmitBtn.textContent = "Senden …";
+
+      clearTimeout(complaintSubmitTimer);
+      complaintSubmitTimer = setTimeout(() => {
+        complaintText.value = "";
+        complaintFormBody.style.display = "none";
+        complaintReceipt.classList.add("visible");
+        complaintCloseBtn.style.visibility = "hidden";
+        complaintSubmitBtn.style.visibility = "hidden";
+        complaintDoneTitle.focus();
+      }, 380);
     });
 
     /* --- Flucht-Logik & Schein-Kapitulation --- */
@@ -2137,7 +2359,7 @@
       });
     });
 
-    /* --- 847 eindeutig generierte Fantasie-Partner mit klarer Mengen-Inszenierung --- */
+    /* --- 847 eindeutig generierte Fantasie-Partner --- */
     const nameA = [
       "Elbtal", "Pirnaer", "Sächsische", "Quanten", "Nordsee", "Alpen", "Spree",
       "Hyper", "Meta", "Keks", "Tauben", "Vektor", "Cloud", "Fokus", "Pixel",
@@ -2334,7 +2556,6 @@
         }, step.delay));
       });
 
-      // Abschluss-Zustand vor den Statistiken
       syncTimers.push(setTimeout(() => {
         syncSpinner.style.display = "none";
         syncDoneIcon.classList.add("visible");
@@ -2371,8 +2592,6 @@
       finalState.style.display = "none";
       resultScreen.classList.add("visible");
       syncInertState();
-
-      // Fokus sauber vom geschlossenen Hauptdialog auf den Ergebnisbereich überführen
       resultScreen.focus();
 
       runUselessProgress(() => {
@@ -2430,7 +2649,6 @@
 
       revokeCount++;
 
-      // Endgültiger Endbildschirm nach dem dritten Widerruf
       if (revokeCount >= FINAL_REVOKE_LIMIT) {
         currentScreen = "finalEnd";
         resultScreen.classList.remove("visible");
