@@ -32,6 +32,7 @@
       --accent-active: #006edb;
       --link-color: #0066cc;
       --focus-ring: rgba(0, 113, 227, 0.45);
+      --tile-selected-bg: rgba(0, 113, 227, 0.12);
 
       --btn-secondary: #e8e8ed;
       --btn-secondary-hover: #dcdce2;
@@ -69,6 +70,7 @@
         --accent-active: #0071e3;
         --link-color: #2997ff;
         --focus-ring: rgba(10, 132, 255, 0.55);
+        --tile-selected-bg: rgba(10, 132, 255, 0.22);
 
         --btn-secondary: #2c2c2e;
         --btn-secondary-hover: #3a3a3c;
@@ -177,6 +179,18 @@
     @keyframes modalIn {
       from { opacity: 0; transform: scale(0.96) translateY(8px); }
       to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes modalShake {
+      0%, 100% { transform: translateX(0); }
+      20%      { transform: translateX(-8px); }
+      40%      { transform: translateX(7px); }
+      60%      { transform: translateX(-5px); }
+      80%      { transform: translateX(4px); }
+    }
+
+    .shake {
+      animation: modalShake 0.34s cubic-bezier(0.36, 0.07, 0.19, 0.97);
     }
 
     .privacy-icon {
@@ -484,6 +498,12 @@
         border-color 0.14s ease;
     }
 
+    /* Schein-Kapitulation: bleibt ruhig stehen */
+    .btn-reject.surrendered {
+      touch-action: auto;
+      border-color: var(--accent);
+    }
+
     /* Klon verwandelt sich in Akzeptieren-Falle */
     .btn-clone.sprung {
       background: var(--accent);
@@ -520,6 +540,210 @@
       transform: rotate(90deg);
     }
 
+    /* Unlösbares 3×3-CAPTCHA im Apple-Look */
+    .captcha-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      flex-direction: column;
+      overflow-y: auto;
+      padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+      z-index: 10005;
+    }
+
+    .captcha-overlay.visible {
+      display: flex;
+    }
+
+    .captcha-modal {
+      margin: auto;
+      width: 100%;
+      max-width: 396px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      padding: 24px 22px 20px;
+      box-shadow: var(--shadow-card);
+      text-align: left;
+      animation: modalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .captcha-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--link-color);
+      margin-bottom: 4px;
+    }
+
+    .captcha-title {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .captcha-sub {
+      margin: 0 0 16px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .captcha-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .captcha-tile {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 6px;
+      border-radius: 13px;
+      background: var(--bg-grouped);
+      border: 2px solid transparent;
+      color: var(--text-primary);
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .captcha-tile:hover {
+      background: var(--btn-secondary);
+    }
+
+    .captcha-tile.selected {
+      border-color: var(--accent);
+      background: var(--tile-selected-bg);
+      transform: scale(0.95);
+    }
+
+    .captcha-tile svg {
+      width: 26px;
+      height: 26px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: color 0.15s ease;
+    }
+
+    .captcha-tile.selected svg {
+      color: var(--accent);
+    }
+
+    .captcha-tile-label {
+      font-size: 10.5px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .captcha-check {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: opacity 0.15s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .captcha-tile.selected .captcha-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .captcha-error {
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--ios-red);
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .captcha-error.visible {
+      display: block;
+    }
+
+    .captcha-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .captcha-verify-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14.5px;
+      padding: 11px 18px;
+    }
+
+    .captcha-verify-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .captcha-verify-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .captcha-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .captcha-link-btn {
+      background: none;
+      border: none;
+      padding: 6px 4px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--link-color);
+      border-radius: 6px;
+    }
+
+    .captcha-link-btn:hover {
+      text-decoration: underline;
+    }
+
+    .captcha-cancel-btn {
+      background: none;
+      border: none;
+      padding: 6px 4px;
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--text-tertiary);
+      border-radius: 6px;
+    }
+
+    .captcha-cancel-btn:hover {
+      color: var(--text-secondary);
+    }
+
     /* Dezente iOS-Toast-Meldung (z. B. für Escape) */
     .ios-toast {
       position: fixed;
@@ -537,7 +761,7 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
       opacity: 0;
       pointer-events: none;
-      z-index: 10000;
+      z-index: 10010;
       transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -759,6 +983,27 @@
     </section>
   </div>
 
+  <!-- Unlösbares 3×3-CAPTCHA nach Schein-Kapitulation -->
+  <div class="captcha-overlay" id="captchaOverlay">
+    <section class="captcha-modal" id="captchaModal" role="dialog" aria-modal="true" aria-labelledby="captchaTitle">
+      <div class="captcha-eyebrow">Sicherheitsprüfung</div>
+      <h2 class="captcha-title" id="captchaTitle">Wähle alle Felder mit berechtigtem Interesse aus.</h2>
+      <p class="captcha-sub">Tippe auf alle zutreffenden Kacheln und bestätige deine Auswahl.</p>
+
+      <div class="captcha-grid" id="captchaGrid"></div>
+
+      <div class="captcha-error" id="captchaError" role="status" aria-live="polite"></div>
+
+      <div class="captcha-actions">
+        <button class="captcha-verify-btn" id="captchaVerifyBtn" type="button">Bestätigen</button>
+        <div class="captcha-footer-row">
+          <button class="captcha-cancel-btn" id="captchaCancelBtn" type="button">Zurück</button>
+          <button class="captcha-link-btn" id="captchaAcceptBtn" type="button">Einfach alle akzeptieren</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
   <!-- Dezente iOS-Meldung (z. B. bei Escape) -->
   <div class="ios-toast" id="iosToast" role="status" aria-live="polite"></div>
 
@@ -801,6 +1046,10 @@
           <span class="stat-label">Bekämpfte Schalter</span>
           <span class="stat-value" id="statSwitches">0×</span>
         </div>
+        <div class="stat-row" id="statCaptchaRow" style="display:none;">
+          <span class="stat-label">CAPTCHA-Fehlversuche</span>
+          <span class="stat-value" id="statCaptcha">0×</span>
+        </div>
         <div class="stat-row" id="statCloneRow" style="display:none;">
           <span class="stat-label">Klon-Falle ausgelöst</span>
           <span class="stat-value">Ja</span>
@@ -828,6 +1077,15 @@
     const partnersScroll = document.getElementById("partnersScroll");
     const partnersCount = document.getElementById("partnersCount");
     const partnerResetNote = document.getElementById("partnerResetNote");
+
+    const captchaOverlay = document.getElementById("captchaOverlay");
+    const captchaModal = document.getElementById("captchaModal");
+    const captchaGrid = document.getElementById("captchaGrid");
+    const captchaError = document.getElementById("captchaError");
+    const captchaVerifyBtn = document.getElementById("captchaVerifyBtn");
+    const captchaCancelBtn = document.getElementById("captchaCancelBtn");
+    const captchaAcceptBtn = document.getElementById("captchaAcceptBtn");
+
     const iosToast = document.getElementById("iosToast");
     const resultScreen = document.getElementById("resultScreen");
     const loadingState = document.getElementById("loadingState");
@@ -835,6 +1093,8 @@
     const statDuration = document.getElementById("statDuration");
     const statAttempts = document.getElementById("statAttempts");
     const statSwitches = document.getElementById("statSwitches");
+    const statCaptchaRow = document.getElementById("statCaptchaRow");
+    const statCaptcha = document.getElementById("statCaptcha");
     const statCloneRow = document.getElementById("statCloneRow");
     const statsVerdict = document.getElementById("statsVerdict");
     const revokeBtn = document.getElementById("revokeBtn");
@@ -846,12 +1106,14 @@
       "Immer noch nicht",
       "Akzeptier einfach",
       "Wir haben Zeit",
-      "Nö."
+      "Nö.",
+      "Na gut. Ablehnen."
     ];
 
     const TOTAL_PARTNERS = 847;
     const PARTNER_RESET_THRESHOLD = 4;
     const CLONE_TRIGGER_ATTEMPT = 5;
+    const SURRENDER_AFTER_ESCAPES = 7; // Ab Versuch 8 bleibt der Button brav stehen
     const PAD = 16;
     const COOLDOWN_MS = 140;
 
@@ -861,12 +1123,18 @@
     let partnerOffCount = 0;
     let renderedPartners = 0;
     let escaped = false;
+    let surrendered = false;
+    let countedSurrenderClick = false;
+    let captchaFails = 0;
+    let captchaBusy = false;
     let lastEscapeTime = 0;
     let cloneBtn = null;
     let fellForClone = false;
     let toastTimer = null;
     let resultTimer = null;
     let partnerResetTimer = null;
+    let captchaTimer = null;
+    let captchaRefreshTimer = null;
     let modalActive = true;
 
     /* --- Toast-Helfer --- */
@@ -923,11 +1191,14 @@
 
     /* --- Wachsender Akzeptieren- & schrumpfender Ablehnen-Button --- */
     function applyButtonScaling() {
-      // Ablehnen schrumpft pro Versuch bis max. 62 %
-      const rejectScale = Math.max(0.62, 1 - attempts * 0.045);
-      rejectBtn.style.transform = `scale(${rejectScale.toFixed(3)})`;
+      if (surrendered) {
+        // Bei Schein-Kapitulation wieder gut klickbar machen
+        rejectBtn.style.transform = "scale(0.96)";
+      } else {
+        const rejectScale = Math.max(0.62, 1 - attempts * 0.045);
+        rejectBtn.style.transform = `scale(${rejectScale.toFixed(3)})`;
+      }
 
-      // Akzeptieren wächst unmerklich, bis er das Modal dominiert
       const capped = Math.min(attempts, 12);
       const fontSize = 15 + capped * 0.85;
       const padY = 12 + capped * 1.65;
@@ -966,12 +1237,10 @@
         clampElementToViewport(btn);
       }
 
-      // Desktop: verwandelt sich beim Draufzeigen blitzschnell in "Alle akzeptieren"
       btn.addEventListener("pointerenter", (e) => {
         if (e.pointerType === "mouse") springTrap();
       });
 
-      // Mobile: verwandelt sich beim Antippen und löst nach kurzem Sichtbar-Moment Akzeptieren aus
       btn.addEventListener("touchstart", (e) => {
         e.preventDefault();
         if (!sprung) {
@@ -989,16 +1258,160 @@
         completeAccept(true);
       });
 
-      // Tastatur-Fokus auf Klon ebenfalls umlenken
       btn.addEventListener("focus", () => {
         if (modalActive) acceptBtn.focus();
       });
     }
 
-    /* --- Flucht-Logik --- */
+    /* --- Unlösbares 3×3-CAPTCHA --- */
+    const captchaPool = [
+      {
+        label: "Brieftaube",
+        icon: '<path d="M4 16c4-1 7-4 9-8 1 2 3 3 6 3-1 3-3 5-6 6l3 3h-5l-2-2c-2 0-4-1-5-2z"/>'
+      },
+      {
+        label: "Cookie-Krümel",
+        icon: '<circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="9.5" r="1" fill="currentColor"/><circle cx="11.5" cy="14.5" r="1" fill="currentColor"/>'
+      },
+      {
+        label: "847. Partner",
+        icon: '<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3.5 18.5c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M14.5 18.5c.5-2 2-3.2 4-3.2 1 0 1.8.3 2.5.8"/>'
+      },
+      {
+        label: "Faxgerät",
+        icon: '<rect x="4" y="9" width="16" height="9" rx="2"/><path d="M7 9V5h10v4"/><path d="M8 14h8"/>'
+      },
+      {
+        label: "Tracking-Pixel",
+        icon: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="2 2"/><rect x="11" y="11" width="2" height="2" fill="currentColor"/>'
+      },
+      {
+        label: "AGB S. 412",
+        icon: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 11h5M9.5 14.5h5M9.5 18h3"/>'
+      },
+      {
+        label: "Werbetrommel",
+        icon: '<path d="M4 13v-2l12-5v12L4 13z"/><path d="M7 14.5l1.5 4.5h2.5l-1-4"/>'
+      },
+      {
+        label: "Seitenwind",
+        icon: '<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 13h14a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 17h8"/>'
+      },
+      {
+        label: "DSGVO-Ordner",
+        icon: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+      },
+      {
+        label: "Daten-Alibi",
+        icon: '<path d="M12 3l7 3v5.5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V6l7-3z"/><path d="M9.5 12h5"/>'
+      },
+      {
+        label: "Schredder",
+        icon: '<path d="M5 4h14v7H5z"/><path d="M7 11v8M10.5 11v6M14 11v9M17 11v7"/>'
+      },
+      {
+        label: "Tauben-Radar",
+        icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/>'
+      },
+      {
+        label: "Kleingedrucktes",
+        icon: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M8 10.5h5"/>'
+      },
+      {
+        label: "Opt-Out-Stecker",
+        icon: '<path d="M9 4v5M15 4v5"/><path d="M7 9h10v3a5 5 0 0 1-10 0V9z"/><path d="M12 17v4"/>'
+      },
+      {
+        label: "Anflug-Beacon",
+        icon: '<circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/>'
+      }
+    ];
+
+    function renderCaptchaGrid() {
+      const shuffled = [...captchaPool].sort(() => Math.random() - 0.5).slice(0, 9);
+      captchaGrid.innerHTML = "";
+
+      shuffled.forEach((item) => {
+        const tile = document.createElement("button");
+        tile.type = "button";
+        tile.className = "captcha-tile";
+        tile.setAttribute("aria-pressed", "false");
+        tile.innerHTML = `
+          <span class="captcha-check" aria-hidden="true">✓</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.icon}</svg>
+          <span class="captcha-tile-label">${item.label}</span>
+        `;
+
+        tile.addEventListener("click", () => {
+          if (captchaBusy) return;
+          const isSelected = tile.classList.toggle("selected");
+          tile.setAttribute("aria-pressed", String(isSelected));
+        });
+
+        captchaGrid.appendChild(tile);
+      });
+    }
+
+    function openCaptcha() {
+      if (!modalActive) return;
+      if (!countedSurrenderClick) {
+        countedSurrenderClick = true;
+        attempts++;
+      }
+      captchaError.textContent = "";
+      captchaError.classList.remove("visible");
+      captchaVerifyBtn.disabled = false;
+      captchaVerifyBtn.textContent = "Bestätigen";
+      captchaBusy = false;
+      renderCaptchaGrid();
+      captchaOverlay.classList.add("visible");
+    }
+
+    function closeCaptcha() {
+      clearTimeout(captchaTimer);
+      clearTimeout(captchaRefreshTimer);
+      captchaBusy = false;
+      captchaOverlay.classList.remove("visible");
+    }
+
+    captchaVerifyBtn.addEventListener("click", () => {
+      if (captchaBusy) return;
+      captchaBusy = true;
+      captchaVerifyBtn.disabled = true;
+      captchaVerifyBtn.textContent = "Prüfe Auswahl …";
+
+      clearTimeout(captchaTimer);
+      captchaTimer = setTimeout(() => {
+        captchaFails++;
+        captchaError.textContent = "Falsch. Erneut versuchen oder einfach alle akzeptieren.";
+        captchaError.classList.add("visible");
+
+        // macOS-Passwort-Wackeln
+        captchaModal.classList.remove("shake");
+        void captchaModal.offsetWidth;
+        captchaModal.classList.add("shake");
+
+        // Nach kurzem Moment neue Kacheln mischen
+        clearTimeout(captchaRefreshTimer);
+        captchaRefreshTimer = setTimeout(() => {
+          renderCaptchaGrid();
+          captchaVerifyBtn.disabled = false;
+          captchaVerifyBtn.textContent = "Bestätigen";
+          captchaBusy = false;
+        }, 420);
+      }, 360);
+    });
+
+    captchaCancelBtn.addEventListener("click", closeCaptcha);
+    captchaAcceptBtn.addEventListener("click", () => {
+      closeCaptcha();
+      completeAccept(false);
+    });
+
+    /* --- Flucht-Logik & Schein-Kapitulation --- */
     function handleEscape(e) {
       if (e) e.preventDefault();
-      if (!modalActive) return;
+      if (!modalActive || surrendered) return;
 
       const now = performance.now();
       if (now - lastEscapeTime < COOLDOWN_MS) return;
@@ -1024,20 +1437,40 @@
         spawnCloneAt(prevRect.left, prevRect.top, prevLabel, prevScale);
       }
 
+      // Nach 7 Ausweichmanövern: Ab Versuch 8 bleibt der Button brav stehen
+      if (attempts >= SURRENDER_AFTER_ESCAPES) {
+        surrendered = true;
+        rejectBtn.classList.add("surrendered");
+      }
+
       rejectBtn.textContent = labels[Math.min(attempts, labels.length - 1)];
       applyButtonScaling();
       moveButtonRandomly(rejectBtn, prevRect.left, prevRect.top);
     }
 
     rejectBtn.addEventListener("pointerenter", (e) => {
-      if (e.pointerType === "mouse") handleEscape(e);
+      if (e.pointerType === "mouse" && !surrendered) {
+        handleEscape(e);
+      }
     });
-    rejectBtn.addEventListener("touchstart", handleEscape, { passive: false });
-    rejectBtn.addEventListener("click", handleEscape);
+
+    rejectBtn.addEventListener("touchstart", (e) => {
+      if (!surrendered) {
+        handleEscape(e);
+      }
+    }, { passive: false });
+
+    rejectBtn.addEventListener("click", (e) => {
+      if (surrendered) {
+        openCaptcha();
+      } else {
+        handleEscape(e);
+      }
+    });
 
     /* --- Tastatur-Sabotage (Tab & Esc) --- */
     rejectBtn.addEventListener("focus", () => {
-      if (modalActive) {
+      if (modalActive && !surrendered) {
         acceptBtn.focus();
       }
     });
@@ -1220,6 +1653,7 @@
 
       const elapsedMs = performance.now() - startTime;
 
+      closeCaptcha();
       rejectBtn.remove();
       if (cloneBtn) {
         cloneBtn.remove();
@@ -1239,10 +1673,20 @@
         statDuration.textContent = formatDuration(elapsedMs);
         statAttempts.textContent = `${attempts}×`;
         statSwitches.textContent = `${switchFights}×`;
+
+        if (captchaFails > 0) {
+          statCaptchaRow.style.display = "flex";
+          statCaptcha.textContent = `${captchaFails}×`;
+        } else {
+          statCaptchaRow.style.display = "none";
+        }
+
         statCloneRow.style.display = fellForClone ? "flex" : "none";
 
         if (attempts === 0 && switchFights === 0) {
           statsVerdict.textContent = "Direkt kapituliert. Respekt.";
+        } else if (captchaFails > 0) {
+          statsVerdict.textContent = "Niemand weiß, was berechtigtes Interesse ist.";
         } else if (fellForClone) {
           statsVerdict.textContent = "Der Klon war schneller als der Zweifel.";
         } else if (switchFights >= 4) {
@@ -1259,18 +1703,29 @@
     revokeBtn.addEventListener("click", () => {
       clearTimeout(resultTimer);
       clearTimeout(partnerResetTimer);
+      clearTimeout(captchaTimer);
+      clearTimeout(captchaRefreshTimer);
 
       attempts = 0;
       switchFights = 0;
       partnerOffCount = 0;
       escaped = false;
+      surrendered = false;
+      countedSurrenderClick = false;
+      captchaFails = 0;
+      captchaBusy = false;
       fellForClone = false;
       lastEscapeTime = 0;
       startTime = performance.now();
       modalActive = true;
 
+      // CAPTCHA zurücksetzen
+      closeCaptcha();
+      captchaError.textContent = "";
+      captchaError.classList.remove("visible");
+
       // Ablehnen-Button sauber zurücksetzen und wieder ins Modal hängen
-      rejectBtn.classList.remove("escaped");
+      rejectBtn.classList.remove("escaped", "surrendered");
       rejectBtn.textContent = labels[0];
       rejectBtn.style.left = "";
       rejectBtn.style.top = "";
