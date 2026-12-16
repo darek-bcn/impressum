@@ -51,7 +51,10 @@
       --switch-off: #d1d1d6;
       --ios-green: #34c759;
       --ios-red: #ff3b30;
+      --ios-amber-bg: rgba(255, 149, 0, 0.14);
+      --ios-amber-text: #b25e00;
       --separator: rgba(0, 0, 0, 0.09);
+      --track-bg: rgba(0, 0, 0, 0.08);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -89,7 +92,10 @@
         --switch-off: #39393d;
         --ios-green: #30d158;
         --ios-red: #ff453a;
+        --ios-amber-bg: rgba(255, 159, 10, 0.2);
+        --ios-amber-text: #ffd426;
         --separator: rgba(255, 255, 255, 0.12);
+        --track-bg: rgba(255, 255, 255, 0.12);
       }
     }
 
@@ -182,7 +188,11 @@
     }
 
     .modal:focus,
-    .captcha-modal:focus {
+    .captcha-modal:focus,
+    .complaint-modal:focus,
+    .result-screen:focus,
+    .final-end-screen:focus,
+    .punchline:focus {
       outline: none;
     }
 
@@ -277,7 +287,6 @@
       margin-top: 2px;
     }
 
-    /* Partner-Untermenü Trigger */
     .partner-trigger {
       width: 100%;
       display: flex;
@@ -315,9 +324,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--separator);
-      margin-bottom: 6px;
+      padding-bottom: 8px;
     }
 
     .partners-back {
@@ -338,6 +345,39 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .partners-scale-box {
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--separator);
+      margin-bottom: 6px;
+    }
+
+    .partners-scale-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .partners-scale-track {
+      height: 3px;
+      background: var(--track-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .partners-scale-fill {
+      height: 100%;
+      width: 5%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
     }
 
     .partners-scroll {
@@ -356,10 +396,19 @@
       border-bottom: none;
     }
 
+    .partners-footer-hint {
+      padding: 8px 0 2px;
+      font-size: 11px;
+      color: var(--text-tertiary);
+      text-align: center;
+      border-top: 1px solid var(--separator);
+      margin-top: 4px;
+    }
+
     .partner-reset-note {
       font-size: 12px;
       color: var(--ios-red);
-      padding: 6px 0 2px;
+      padding: 6px 0 4px;
       display: none;
     }
 
@@ -455,7 +504,8 @@
       transition: background 0.15s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
     }
 
-    button:focus-visible {
+    button:focus-visible,
+    textarea:focus-visible {
       outline: 3px solid var(--focus-ring);
       outline-offset: 2px;
     }
@@ -486,7 +536,7 @@
       background: var(--btn-secondary);
       color: var(--text-primary);
       white-space: nowrap;
-      touch-action: none;
+      touch-action: manipulation;
       transform-origin: top left;
     }
 
@@ -508,6 +558,7 @@
       border: 1px solid var(--border-escaped);
       box-shadow: var(--shadow-escaped);
       white-space: nowrap;
+      touch-action: manipulation;
       transform-origin: top left;
       transition:
         left 0.22s cubic-bezier(0.22, 1, 0.36, 1),
@@ -519,7 +570,6 @@
     }
 
     .btn-reject.surrendered {
-      touch-action: auto;
       border-color: var(--accent);
     }
 
@@ -558,8 +608,8 @@
       transform: rotate(90deg);
     }
 
-    /* Unlösbares 3×3-CAPTCHA im Apple-Look */
-    .captcha-overlay {
+    /* Sekundäre Overlays (CAPTCHA & Beschwerdeformular) */
+    .sub-overlay {
       display: none;
       position: fixed;
       inset: 0;
@@ -572,14 +622,15 @@
       z-index: 10005;
     }
 
-    .captcha-overlay.visible {
+    .sub-overlay.visible {
       display: flex;
     }
 
-    .captcha-modal {
+    .captcha-modal,
+    .complaint-modal {
       margin: auto;
       width: 100%;
-      max-width: 396px;
+      max-width: 404px;
       background: var(--bg-card);
       border: 1px solid var(--border-card);
       border-radius: 20px;
@@ -589,7 +640,7 @@
       animation: modalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .captcha-eyebrow {
+    .sheet-eyebrow {
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.06em;
@@ -598,7 +649,7 @@
       margin-bottom: 4px;
     }
 
-    .captcha-title {
+    .sheet-title {
       margin: 0 0 4px;
       font-size: 19px;
       font-weight: 600;
@@ -607,12 +658,14 @@
       color: var(--text-primary);
     }
 
-    .captcha-sub {
+    .sheet-sub {
       margin: 0 0 16px;
       font-size: 12.5px;
+      line-height: 1.45;
       color: var(--text-secondary);
     }
 
+    /* 3×3-CAPTCHA */
     .captcha-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -694,7 +747,7 @@
 
     .captcha-error {
       font-size: 12.5px;
-      line-height: 1.4;
+      line-height: 1.45;
       color: var(--ios-red);
       margin-bottom: 14px;
       display: none;
@@ -704,13 +757,13 @@
       display: block;
     }
 
-    .captcha-actions {
+    .sheet-actions {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .captcha-verify-btn {
+    .sheet-primary-btn {
       width: 100%;
       background: var(--accent);
       color: #ffffff;
@@ -718,23 +771,23 @@
       padding: 11px 18px;
     }
 
-    .captcha-verify-btn:hover {
+    .sheet-primary-btn:hover {
       background: var(--accent-hover);
     }
 
-    .captcha-verify-btn:disabled {
+    .sheet-primary-btn:disabled {
       opacity: 0.6;
       cursor: wait;
     }
 
-    .captcha-footer-row {
+    .sheet-footer-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-top: 6px;
     }
 
-    .captcha-link-btn {
+    .sheet-link-btn {
       background: none;
       border: none;
       padding: 6px 4px;
@@ -744,11 +797,11 @@
       border-radius: 6px;
     }
 
-    .captcha-link-btn:hover {
+    .sheet-link-btn:hover {
       text-decoration: underline;
     }
 
-    .captcha-cancel-btn {
+    .sheet-cancel-btn {
       background: none;
       border: none;
       padding: 6px 4px;
@@ -758,8 +811,106 @@
       border-radius: 6px;
     }
 
-    .captcha-cancel-btn:hover {
+    .sheet-cancel-btn:hover {
       color: var(--text-secondary);
+    }
+
+    /* Offizielles Beschwerdeformular */
+    .complaint-card {
+      background: var(--bg-grouped);
+      border-radius: 14px;
+      padding: 2px 14px;
+      margin-bottom: 14px;
+    }
+
+    .complaint-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      font-size: 12.5px;
+      border-bottom: 1px solid var(--separator);
+    }
+
+    .complaint-row:last-child {
+      border-bottom: none;
+    }
+
+    .complaint-key {
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .complaint-val {
+      color: var(--text-primary);
+      font-weight: 500;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--ios-amber-bg);
+      color: var(--ios-amber-text);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .complaint-field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .complaint-textarea {
+      width: 100%;
+      min-height: 66px;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      background: var(--bg-grouped);
+      border: 1px solid var(--separator);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .complaint-receipt {
+      display: none;
+      background: var(--bg-grouped);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+    }
+
+    .complaint-receipt.visible {
+      display: block;
+    }
+
+    .complaint-receipt strong {
+      display: block;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      font-size: 13.5px;
     }
 
     /* Dezente iOS-Toast-Meldung */
@@ -768,6 +919,8 @@
       left: 50%;
       bottom: max(26px, var(--sab));
       transform: translate(-50%, 16px);
+      max-width: calc(100vw - 32px);
+      text-align: center;
       background: var(--toast-bg);
       color: var(--toast-text);
       backdrop-filter: blur(14px);
@@ -779,7 +932,7 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
       opacity: 0;
       pointer-events: none;
-      z-index: 10010;
+      z-index: 10020;
       transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -788,8 +941,9 @@
       transform: translate(-50%, 0);
     }
 
-    /* Endbildschirm im minimalistischen Apple-Stil */
-    .result-screen {
+    /* Endbildschirm & Sinnlose Fortschrittsanzeige */
+    .result-screen,
+    .final-end-screen {
       display: none;
       position: fixed;
       inset: 0;
@@ -804,8 +958,15 @@
       z-index: 200;
     }
 
-    .result-screen.visible {
+    .result-screen.visible,
+    .final-end-screen.visible {
       display: flex;
+    }
+
+    .sync-card {
+      width: 100%;
+      max-width: 340px;
+      margin: auto;
     }
 
     .ios-spinner {
@@ -820,6 +981,68 @@
       to { transform: rotate(360deg); }
     }
 
+    .sync-done-icon {
+      display: none;
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--ios-green);
+      color: #ffffff;
+      align-items: center;
+      justify-content: center;
+      animation: modalIn 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sync-done-icon.visible {
+      display: inline-flex;
+    }
+
+    .sync-title {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .sync-bar-track {
+      height: 6px;
+      width: 100%;
+      background: var(--track-bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .sync-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+
+    .sync-bar-fill.done {
+      background: var(--ios-green);
+    }
+
+    .sync-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sync-percent {
+      font-weight: 600;
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
     .result-card-wrap {
       width: 100%;
       max-width: 380px;
@@ -830,7 +1053,7 @@
       font-size: 32px;
       font-weight: 600;
       letter-spacing: -0.025em;
-      margin-bottom: 6px;
+      margin: 0 0 6px;
       color: var(--text-primary);
     }
 
@@ -902,22 +1125,72 @@
       color: var(--text-tertiary);
     }
 
-    .revoke-link {
+    .result-footer-links {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .subtle-link {
       display: inline-block;
-      margin-top: 26px;
       background: none;
       border: none;
-      padding: 6px 10px;
+      padding: 6px 8px;
       font-size: 12px;
       font-weight: 400;
       color: var(--link-color);
-      opacity: 0.78;
+      opacity: 0.82;
       border-radius: 6px;
     }
 
-    .revoke-link:hover {
+    .subtle-link:hover {
       opacity: 1;
       text-decoration: underline;
+    }
+
+    /* Endgültiger Endbildschirm nach dem 3. Widerruf */
+    .final-end-wrap {
+      width: 100%;
+      max-width: 380px;
+      margin: auto;
+      animation: modalIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .final-end-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: rgba(52, 199, 89, 0.14);
+      color: var(--ios-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .final-end-title {
+      margin: 0 0 10px;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.22;
+      color: var(--text-primary);
+    }
+
+    .final-end-sub {
+      margin: 0;
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .final-end-meta {
+      margin-top: 28px;
+      font-size: 12px;
+      color: var(--text-tertiary);
     }
   </style>
 </head>
@@ -996,15 +1269,30 @@
             <span>Alle 847 Partner einzeln verwalten</span>
             <span aria-hidden="true">›</span>
           </button>
+
+          <button class="partner-trigger" id="openComplaintFromSettingsBtn" type="button">
+            <span>Offizielles Beschwerdeformular</span>
+            <span aria-hidden="true">›</span>
+          </button>
         </div>
 
         <div class="partners-panel" id="partnersPanel">
           <div class="partners-header">
             <button class="partners-back" id="closePartnersBtn" type="button">‹ Zurück</button>
-            <span class="partners-count" id="partnersCount">847 aktiv</span>
+            <span class="partners-count" id="partnersCount">847 von 847 aktiv</span>
+          </div>
+          <div class="partners-scale-box">
+            <div class="partners-scale-meta">
+              <span id="partnersLoadedText">40 von 847 Partnern geladen</span>
+              <span id="partnersRemainingText">noch 807</span>
+            </div>
+            <div class="partners-scale-track" aria-hidden="true">
+              <div class="partners-scale-fill" id="partnersScaleFill"></div>
+            </div>
           </div>
           <div class="partner-reset-note" id="partnerResetNote" role="status" aria-live="polite"></div>
           <div class="partners-scroll" id="partnersScroll"></div>
+          <div class="partners-footer-hint" id="partnersFooterHint">Weiter scrollen für die verbleibenden 807 Partner …</div>
         </div>
       </div>
 
@@ -1021,21 +1309,73 @@
   </div>
 
   <!-- Unlösbares 3×3-CAPTCHA nach Schein-Kapitulation -->
-  <div class="captcha-overlay" id="captchaOverlay">
+  <div class="sub-overlay" id="captchaOverlay">
     <section class="captcha-modal" id="captchaModal" role="dialog" aria-modal="true" aria-labelledby="captchaTitle" tabindex="-1">
-      <div class="captcha-eyebrow">Sicherheitsprüfung</div>
-      <h2 class="captcha-title" id="captchaTitle">Wähle alle Felder mit berechtigtem Interesse aus.</h2>
-      <p class="captcha-sub">Tippe auf alle zutreffenden Kacheln und bestätige deine Auswahl.</p>
+      <div class="sheet-eyebrow">Sicherheitsprüfung</div>
+      <h2 class="sheet-title" id="captchaTitle">Wähle alle Felder mit berechtigtem Interesse aus.</h2>
+      <p class="sheet-sub">Tippe auf alle zutreffenden Kacheln und bestätige deine Auswahl.</p>
 
       <div class="captcha-grid" id="captchaGrid"></div>
 
       <div class="captcha-error" id="captchaError" role="status" aria-live="polite"></div>
 
-      <div class="captcha-actions">
-        <button class="captcha-verify-btn" id="captchaVerifyBtn" type="button">Bestätigen</button>
-        <div class="captcha-footer-row">
-          <button class="captcha-cancel-btn" id="captchaCancelBtn" type="button">Zurück</button>
-          <button class="captcha-link-btn" id="captchaAcceptBtn" type="button">Einfach alle akzeptieren</button>
+      <div class="sheet-actions">
+        <button class="sheet-primary-btn" id="captchaVerifyBtn" type="button">Bestätigen</button>
+        <div class="sheet-footer-row">
+          <button class="sheet-cancel-btn" id="captchaCancelBtn" type="button">Zurück</button>
+          <button class="sheet-link-btn" id="captchaAcceptBtn" type="button">Einfach alle akzeptieren</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Offizielles Beschwerdeformular -->
+  <div class="sub-overlay" id="complaintOverlay">
+    <section class="complaint-modal" id="complaintModal" role="dialog" aria-modal="true" aria-labelledby="complaintTitle" tabindex="-1">
+      <div class="sheet-eyebrow">Datenschutzstelle · Abt. XIV</div>
+      <h2 class="sheet-title" id="complaintTitle">Offizielles Beschwerdeformular</h2>
+      <p class="sheet-sub">Ihr Anliegen wird in strikt chronologischer Reihenfolge bearbeitet.</p>
+
+      <div class="complaint-card">
+        <div class="complaint-row">
+          <span class="complaint-key">Vorgangsnummer</span>
+          <span class="complaint-val" id="caseNumberVal">DSGVO-2026-847-PIR</span>
+        </div>
+        <div class="complaint-row">
+          <span class="complaint-key">Zuständiger Sachbearbeiter</span>
+          <span class="complaint-val">H. Taubenschlag (im Urlaub)</span>
+        </div>
+        <div class="complaint-row">
+          <span class="complaint-key">Bearbeitungsdauer</span>
+          <span class="complaint-val">847 Werktage</span>
+        </div>
+        <div class="complaint-row">
+          <span class="complaint-key">Status</span>
+          <span class="complaint-val">
+            <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>In Prüfung</span>
+          </span>
+        </div>
+        <div class="complaint-row">
+          <span class="complaint-key">Beschwerdegrund</span>
+          <span class="complaint-val">Ablehnung der Einwilligung</span>
+        </div>
+      </div>
+
+      <div id="complaintFormBody">
+        <label class="complaint-field-label" for="complaintText">Ergänzende Begründung (optional)</label>
+        <textarea class="complaint-textarea" id="complaintText" placeholder="Wird bei Einreichung automatisch auf 0 Zeichen gekürzt …"></textarea>
+      </div>
+
+      <div class="complaint-receipt" id="complaintReceipt" role="status" aria-live="polite">
+        <strong>Beschwerde ordnungsgemäß entgegengenommen.</strong>
+        Ihre Eingabe wurde unter derselben Vorgangsnummer archiviert. Die Bearbeitungsdauer beträgt weiterhin 847 Werktage. Status: In Prüfung.
+      </div>
+
+      <div class="sheet-actions">
+        <button class="sheet-primary-btn" id="complaintSubmitBtn" type="button">Beschwerde einreichen</button>
+        <div class="sheet-footer-row">
+          <button class="sheet-cancel-btn" id="complaintCloseBtn" type="button">Schließen</button>
+          <span style="font-size:11.5px;color:var(--text-tertiary);">Rückfragen nur per Fax</span>
         </div>
       </div>
     </section>
@@ -1044,10 +1384,10 @@
   <!-- Dezente iOS-Meldung -->
   <div class="ios-toast" id="iosToast" role="status" aria-live="polite"></div>
 
-  <!-- Ergebnis nach "Akzeptieren" -->
-  <div class="result-screen" id="resultScreen">
-    <div id="loadingState">
-      <svg class="ios-spinner" viewBox="0 0 28 28" aria-hidden="true">
+  <!-- Ergebnis nach "Akzeptieren" inklusive sinnloser Fortschrittsanzeige -->
+  <div class="result-screen" id="resultScreen" role="region" aria-label="Status der Einwilligung" tabindex="-1">
+    <div class="sync-card" id="loadingState" aria-live="polite">
+      <svg class="ios-spinner" id="syncSpinner" viewBox="0 0 28 28" aria-hidden="true">
         <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
           <line x1="14" y1="2.5" x2="14" y2="7" opacity="1" />
           <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(30 14 14)" opacity="0.91" />
@@ -1063,11 +1403,25 @@
           <line x1="14" y1="2.5" x2="14" y2="7" transform="rotate(330 14 14)" opacity="0.12" />
         </g>
       </svg>
-      <div class="subline">Einstellungen werden gesichert …</div>
+
+      <div class="sync-done-icon" id="syncDoneIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </div>
+
+      <div class="sync-title" id="syncTitle">Synchronisiere Ihre Einwilligung mit 847 Partnern.</div>
+      <div class="sync-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="syncProgressBar">
+        <div class="sync-bar-fill" id="syncBarFill"></div>
+      </div>
+      <div class="sync-meta">
+        <span id="syncDetail">Initialisiere Übertragung …</span>
+        <span class="sync-percent" id="syncPercent">0 %</span>
+      </div>
     </div>
 
     <div class="result-card-wrap" id="finalState" style="display:none;">
-      <div class="punchline">Danke.</div>
+      <h1 class="punchline" id="resultHeading" tabindex="-1">Danke.</h1>
       <div class="subline">Hier gibt es sonst nichts.</div>
 
       <div class="stats-card" id="statsCard">
@@ -1102,7 +1456,27 @@
 
       <div class="stats-verdict" id="statsVerdict"></div>
 
-      <button class="revoke-link" id="revokeBtn" type="button">Einstellungen widerrufen</button>
+      <div class="result-footer-links">
+        <button class="subtle-link" id="revokeBtn" type="button">Einstellungen widerrufen</button>
+        <button class="subtle-link" id="openComplaintFromResultBtn" type="button">Beschwerde einreichen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Endgültiger Endbildschirm nach dem 3. Widerruf -->
+  <div class="final-end-screen" id="finalEndScreen" role="region" aria-labelledby="finalEndTitle" tabindex="-1">
+    <div class="final-end-wrap">
+      <div class="final-end-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </div>
+      <h1 class="final-end-title" id="finalEndTitle" tabindex="-1">Ihr Anliegen wurde erfolgreich abgeschlossen.</h1>
+      <p class="final-end-sub">Es wurde nichts geändert.</p>
+      <div class="final-end-meta">Vorgang endgültig archiviert · 847 Partner bleiben aktiv</div>
+      <div class="result-footer-links" style="margin-top:20px;">
+        <button class="subtle-link" id="openComplaintFromFinalBtn" type="button">Offizielles Beschwerdeformular</button>
+      </div>
     </div>
   </div>
 
@@ -1117,10 +1491,15 @@
     const mainSettingsView = document.getElementById("mainSettingsView");
     const settingNote = document.getElementById("settingNote");
     const openPartnersBtn = document.getElementById("openPartnersBtn");
+    const openComplaintFromSettingsBtn = document.getElementById("openComplaintFromSettingsBtn");
     const closePartnersBtn = document.getElementById("closePartnersBtn");
     const partnersPanel = document.getElementById("partnersPanel");
     const partnersScroll = document.getElementById("partnersScroll");
     const partnersCount = document.getElementById("partnersCount");
+    const partnersLoadedText = document.getElementById("partnersLoadedText");
+    const partnersRemainingText = document.getElementById("partnersRemainingText");
+    const partnersScaleFill = document.getElementById("partnersScaleFill");
+    const partnersFooterHint = document.getElementById("partnersFooterHint");
     const partnerResetNote = document.getElementById("partnerResetNote");
 
     const captchaOverlay = document.getElementById("captchaOverlay");
@@ -1131,10 +1510,27 @@
     const captchaCancelBtn = document.getElementById("captchaCancelBtn");
     const captchaAcceptBtn = document.getElementById("captchaAcceptBtn");
 
+    const complaintOverlay = document.getElementById("complaintOverlay");
+    const complaintModal = document.getElementById("complaintModal");
+    const caseNumberVal = document.getElementById("caseNumberVal");
+    const complaintFormBody = document.getElementById("complaintFormBody");
+    const complaintText = document.getElementById("complaintText");
+    const complaintReceipt = document.getElementById("complaintReceipt");
+    const complaintSubmitBtn = document.getElementById("complaintSubmitBtn");
+    const complaintCloseBtn = document.getElementById("complaintCloseBtn");
+
     const iosToast = document.getElementById("iosToast");
     const resultScreen = document.getElementById("resultScreen");
     const loadingState = document.getElementById("loadingState");
+    const syncSpinner = document.getElementById("syncSpinner");
+    const syncDoneIcon = document.getElementById("syncDoneIcon");
+    const syncTitle = document.getElementById("syncTitle");
+    const syncProgressBar = document.getElementById("syncProgressBar");
+    const syncBarFill = document.getElementById("syncBarFill");
+    const syncDetail = document.getElementById("syncDetail");
+    const syncPercent = document.getElementById("syncPercent");
     const finalState = document.getElementById("finalState");
+    const resultHeading = document.getElementById("resultHeading");
     const statDuration = document.getElementById("statDuration");
     const statAttempts = document.getElementById("statAttempts");
     const statSwitches = document.getElementById("statSwitches");
@@ -1145,6 +1541,11 @@
     const statIgnoredReason = document.getElementById("statIgnoredReason");
     const statsVerdict = document.getElementById("statsVerdict");
     const revokeBtn = document.getElementById("revokeBtn");
+    const openComplaintFromResultBtn = document.getElementById("openComplaintFromResultBtn");
+
+    const finalEndScreen = document.getElementById("finalEndScreen");
+    const finalEndTitle = document.getElementById("finalEndTitle");
+    const openComplaintFromFinalBtn = document.getElementById("openComplaintFromFinalBtn");
 
     const labels = [
       "Ablehnen",
@@ -1164,17 +1565,23 @@
       "Begründung: Widerspruch im 847-stufigen Freigabeprozess fristgerecht verschollen."
     ];
 
+    const revokeToasts = [
+      "Widerruf #1 eingegangen. Alle 847 Partner wurden vorsorglich neu aktiviert.",
+      "Widerruf #2 protokolliert. Ihr Anliegen wurde direkt an den Schredder delegiert."
+    ];
+
     const TOTAL_PARTNERS = 847;
     const PARTNER_RESET_THRESHOLD = 4;
     const CLONE_TRIGGER_ATTEMPT = 5;
     const SURRENDER_AFTER_ESCAPES = 7;
+    const FINAL_REVOKE_LIMIT = 3;
     const PAD = 16;
     const COOLDOWN_MS = 140;
 
     let startTime = performance.now();
     let attempts = 0;
     let switchFights = 0;
-    let revokeCount = 0; // Bleibt über Runden hinweg erhalten
+    let revokeCount = 0;
     let partnerOffCount = 0;
     let renderedPartners = 0;
     let escaped = false;
@@ -1183,16 +1590,23 @@
     let captchaFails = 0;
     let captchaBusy = false;
     let lastEscapeTime = 0;
+    let lastRejectTouchTime = 0;
     let cloneBtn = null;
     let fellForClone = false;
     let toastTimer = null;
-    let resultTimer = null;
     let partnerResetTimer = null;
     let captchaTimer = null;
     let captchaRefreshTimer = null;
-    let modalActive = true;
+    let syncTimers = [];
+    let currentScreen = "modal"; // "modal" | "result" | "finalEnd"
     let captchaOpen = false;
+    let complaintOpen = false;
     let lastFocusBeforeCaptcha = null;
+    let lastFocusBeforeComplaint = null;
+
+    // Session-Vorgangsnummer fürs Beschwerdeformular
+    const caseSuffix = String(100 + Math.floor(Math.random() * 900));
+    caseNumberVal.textContent = `DSGVO-2026-847-${caseSuffix}`;
 
     /* --- Sauberer Fisher-Yates-Shuffle --- */
     function shuffleCopy(list) {
@@ -1211,10 +1625,27 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         iosToast.classList.remove("visible");
-      }, 2200);
+      }, 2800);
     }
 
-    /* --- Robuste Viewport- & Safe-Area-Grenzen für Mobile & Desktop --- */
+    /* --- Barrierefreiheit: Aktiven Layer per inert sauber isolieren --- */
+    function syncInertState() {
+      const subOpen = captchaOpen || complaintOpen;
+      overlay.inert = subOpen || currentScreen !== "modal";
+      resultScreen.inert = subOpen || currentScreen !== "result";
+      finalEndScreen.inert = subOpen || currentScreen !== "finalEnd";
+      captchaOverlay.inert = !captchaOpen;
+      complaintOverlay.inert = !complaintOpen;
+
+      if (escaped && rejectBtn.isConnected) {
+        rejectBtn.inert = subOpen || currentScreen !== "modal";
+      }
+      if (cloneBtn && cloneBtn.isConnected) {
+        cloneBtn.inert = subOpen || currentScreen !== "modal";
+      }
+    }
+
+    /* --- Robuste Viewport- & Safe-Area-Grenzen --- */
     function readSafeInset(varName) {
       const raw = getComputedStyle(document.documentElement).getPropertyValue(varName);
       return parseFloat(raw) || 0;
@@ -1235,7 +1666,6 @@
       const padTop = Math.max(PAD, readSafeInset("--sat") + 8);
       const padBottom = Math.max(PAD, readSafeInset("--sab") + 8);
 
-      // Zielgröße über unskalierte Maße * Ziel-Scale berechnen (unabhängig von laufenden CSS-Transitions)
       const scale = parseFloat(btn.dataset.scale || "1");
       const btnW = btn.offsetWidth * scale;
       const btnH = btn.offsetHeight * scale;
@@ -1299,7 +1729,7 @@
       }
     }
 
-    /* --- Klon-Falle ab Versuch 5 --- */
+    /* --- Klon-Falle ab Versuch 5 (saubere Pointer-Events ohne Doppel-Auslösung) --- */
     function spawnCloneAt(left, top, labelText, scaleVal) {
       if (cloneBtn) return;
 
@@ -1316,6 +1746,8 @@
       clampElementToViewport(btn);
 
       let sprung = false;
+      let acceptedViaClone = false;
+      let lastTouchPointerTime = 0;
 
       function springTrap() {
         if (sprung) return;
@@ -1327,90 +1759,57 @@
         clampElementToViewport(btn);
       }
 
+      function triggerCloneAccept() {
+        if (acceptedViaClone || currentScreen !== "modal") return;
+        acceptedViaClone = true;
+        completeAccept(true);
+      }
+
       btn.addEventListener("pointerenter", (e) => {
         if (e.pointerType === "mouse") springTrap();
       });
 
-      btn.addEventListener("touchstart", (e) => {
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse") return;
         e.preventDefault();
+        lastTouchPointerTime = performance.now();
+
         if (!sprung) {
           springTrap();
-          setTimeout(() => {
-            if (modalActive) completeAccept(true);
-          }, 260);
+          setTimeout(triggerCloneAccept, 260);
         } else {
-          completeAccept(true);
+          triggerCloneAccept();
         }
-      }, { passive: false });
+      });
 
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        // Nachlaufenden synthetischen Touch-Click ignorieren
+        if (performance.now() - lastTouchPointerTime < 500) {
+          e.preventDefault();
+          return;
+        }
         if (!sprung) springTrap();
-        completeAccept(true);
+        triggerCloneAccept();
       });
     }
 
-    /* --- Unlösbares 3×3-CAPTCHA --- */
+    /* --- Unlösbares, aber auswahl-sensitives 3×3-CAPTCHA --- */
     const captchaPool = [
-      {
-        label: "Brieftaube",
-        icon: '<path d="M4 16c4-1 7-4 9-8 1 2 3 3 6 3-1 3-3 5-6 6l3 3h-5l-2-2c-2 0-4-1-5-2z"/>'
-      },
-      {
-        label: "Cookie-Krümel",
-        icon: '<circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="9.5" r="1" fill="currentColor"/><circle cx="11.5" cy="14.5" r="1" fill="currentColor"/>'
-      },
-      {
-        label: "847. Partner",
-        icon: '<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3.5 18.5c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M14.5 18.5c.5-2 2-3.2 4-3.2 1 0 1.8.3 2.5.8"/>'
-      },
-      {
-        label: "Faxgerät",
-        icon: '<rect x="4" y="9" width="16" height="9" rx="2"/><path d="M7 9V5h10v4"/><path d="M8 14h8"/>'
-      },
-      {
-        label: "Tracking-Pixel",
-        icon: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="2 2"/><rect x="11" y="11" width="2" height="2" fill="currentColor"/>'
-      },
-      {
-        label: "AGB S. 412",
-        icon: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 11h5M9.5 14.5h5M9.5 18h3"/>'
-      },
-      {
-        label: "Werbetrommel",
-        icon: '<path d="M4 13v-2l12-5v12L4 13z"/><path d="M7 14.5l1.5 4.5h2.5l-1-4"/>'
-      },
-      {
-        label: "Seitenwind",
-        icon: '<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 13h14a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 17h8"/>'
-      },
-      {
-        label: "DSGVO-Ordner",
-        icon: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
-      },
-      {
-        label: "Daten-Alibi",
-        icon: '<path d="M12 3l7 3v5.5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V6l7-3z"/><path d="M9.5 12h5"/>'
-      },
-      {
-        label: "Schredder",
-        icon: '<path d="M5 4h14v7H5z"/><path d="M7 11v8M10.5 11v6M14 11v9M17 11v7"/>'
-      },
-      {
-        label: "Tauben-Radar",
-        icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/>'
-      },
-      {
-        label: "Kleingedrucktes",
-        icon: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M8 10.5h5"/>'
-      },
-      {
-        label: "Opt-Out-Stecker",
-        icon: '<path d="M9 4v5M15 4v5"/><path d="M7 9h10v3a5 5 0 0 1-10 0V9z"/><path d="M12 17v4"/>'
-      },
-      {
-        label: "Anflug-Beacon",
-        icon: '<circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/>'
-      }
+      { label: "Brieftaube", icon: '<path d="M4 16c4-1 7-4 9-8 1 2 3 3 6 3-1 3-3 5-6 6l3 3h-5l-2-2c-2 0-4-1-5-2z"/>' },
+      { label: "Cookie-Krümel", icon: '<circle cx="12" cy="12" r="8"/><circle cx="9.5" cy="10" r="1" fill="currentColor"/><circle cx="14.5" cy="9.5" r="1" fill="currentColor"/><circle cx="11.5" cy="14.5" r="1" fill="currentColor"/>' },
+      { label: "847. Partner", icon: '<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3.5 18.5c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M14.5 18.5c.5-2 2-3.2 4-3.2 1 0 1.8.3 2.5.8"/>' },
+      { label: "Faxgerät", icon: '<rect x="4" y="9" width="16" height="9" rx="2"/><path d="M7 9V5h10v4"/><path d="M8 14h8"/>' },
+      { label: "Tracking-Pixel", icon: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="2 2"/><rect x="11" y="11" width="2" height="2" fill="currentColor"/>' },
+      { label: "AGB S. 412", icon: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 11h5M9.5 14.5h5M9.5 18h3"/>' },
+      { label: "Werbetrommel", icon: '<path d="M4 13v-2l12-5v12L4 13z"/><path d="M7 14.5l1.5 4.5h2.5l-1-4"/>' },
+      { label: "Seitenwind", icon: '<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 13h14a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 17h8"/>' },
+      { label: "DSGVO-Ordner", icon: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' },
+      { label: "Daten-Alibi", icon: '<path d="M12 3l7 3v5.5c0 4.5-3 8.2-7 9.5-4-1.3-7-5-7-9.5V6l7-3z"/><path d="M9.5 12h5"/>' },
+      { label: "Schredder", icon: '<path d="M5 4h14v7H5z"/><path d="M7 11v8M10.5 11v6M14 11v9M17 11v7"/>' },
+      { label: "Tauben-Radar", icon: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/>' },
+      { label: "Kleingedrucktes", icon: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M8 10.5h5"/>' },
+      { label: "Opt-Out-Stecker", icon: '<path d="M9 4v5M15 4v5"/><path d="M7 9h10v3a5 5 0 0 1-10 0V9z"/><path d="M12 17v4"/>' },
+      { label: "Anflug-Beacon", icon: '<circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/><path d="M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/>' }
     ];
 
     function renderCaptchaGrid() {
@@ -1421,6 +1820,7 @@
         const tile = document.createElement("button");
         tile.type = "button";
         tile.className = "captcha-tile";
+        tile.dataset.label = item.label;
         tile.setAttribute("aria-pressed", "false");
         tile.innerHTML = `
           <span class="captcha-check" aria-hidden="true">✓</span>
@@ -1438,8 +1838,25 @@
       });
     }
 
+    function buildCaptchaFeedback(selectedLabels, unselectedLabels) {
+      if (selectedLabels.length === 0) {
+        return "Falsch: Keine Kachel gewählt. Auch Schweigen gilt als berechtigtes Interesse – erneut versuchen oder einfach alle akzeptieren.";
+      }
+      if (selectedLabels.length === 9) {
+        const pick = selectedLabels[Math.floor(Math.random() * selectedLabels.length)];
+        return `Falsch: Alle 9 Felder sind zu pauschal – „${pick}“ ist laut Rechtsabteilung rein technisch notwendig. Erneut versuchen oder einfach alle akzeptieren.`;
+      }
+      const picked = selectedLabels[Math.floor(Math.random() * selectedLabels.length)];
+      const missed = unselectedLabels[Math.floor(Math.random() * unselectedLabels.length)];
+      const variants = [
+        `Falsch: „${picked}“ hat leider kein berechtigtes Interesse, dafür wurde „${missed}“ übersehen. Erneut versuchen oder einfach alle akzeptieren.`,
+        `Falsch: „${missed}“ fällt eindeutig unter berechtigtes Interesse, „${picked}“ hingegen nicht. Erneut versuchen oder einfach alle akzeptieren.`
+      ];
+      return variants[captchaFails % variants.length];
+    }
+
     function openCaptcha() {
-      if (!modalActive) return;
+      if (currentScreen !== "modal") return;
       if (!countedSurrenderClick) {
         countedSurrenderClick = true;
         attempts++;
@@ -1453,6 +1870,7 @@
       captchaBusy = false;
       renderCaptchaGrid();
       captchaOverlay.classList.add("visible");
+      syncInertState();
 
       const firstTile = captchaGrid.querySelector(".captcha-tile");
       (firstTile || captchaModal).focus();
@@ -1464,8 +1882,9 @@
       captchaBusy = false;
       captchaOpen = false;
       captchaOverlay.classList.remove("visible");
+      syncInertState();
 
-      if (restoreFocus && modalActive) {
+      if (restoreFocus && currentScreen === "modal") {
         const target = (lastFocusBeforeCaptcha && lastFocusBeforeCaptcha.isConnected)
           ? lastFocusBeforeCaptcha
           : rejectBtn;
@@ -1475,6 +1894,10 @@
 
     captchaVerifyBtn.addEventListener("click", () => {
       if (captchaBusy) return;
+      const tiles = [...captchaGrid.querySelectorAll(".captcha-tile")];
+      const selectedLabels = tiles.filter((t) => t.classList.contains("selected")).map((t) => t.dataset.label);
+      const unselectedLabels = tiles.filter((t) => !t.classList.contains("selected")).map((t) => t.dataset.label);
+
       captchaBusy = true;
       captchaVerifyBtn.disabled = true;
       captchaVerifyBtn.textContent = "Prüfe Auswahl …";
@@ -1482,7 +1905,7 @@
       clearTimeout(captchaTimer);
       captchaTimer = setTimeout(() => {
         captchaFails++;
-        captchaError.textContent = "Falsch. Erneut versuchen oder einfach alle akzeptieren.";
+        captchaError.textContent = buildCaptchaFeedback(selectedLabels, unselectedLabels);
         captchaError.classList.add("visible");
 
         captchaModal.classList.remove("shake");
@@ -1497,7 +1920,7 @@
           captchaBusy = false;
           const firstTile = captchaGrid.querySelector(".captcha-tile");
           if (captchaOpen && firstTile) firstTile.focus();
-        }, 420);
+        }, 480);
       }, 360);
     });
 
@@ -1507,10 +1930,46 @@
       completeAccept(false);
     });
 
+    /* --- Offizielles Beschwerdeformular --- */
+    function openComplaintModal(triggerEl) {
+      lastFocusBeforeComplaint = triggerEl || document.activeElement;
+      complaintOpen = true;
+      complaintFormBody.style.display = "block";
+      complaintReceipt.classList.remove("visible");
+      complaintSubmitBtn.style.display = "block";
+      complaintSubmitBtn.disabled = false;
+      complaintSubmitBtn.textContent = "Beschwerde einreichen";
+      complaintOverlay.classList.add("visible");
+      syncInertState();
+      complaintModal.focus();
+    }
+
+    function closeComplaintModal() {
+      complaintOpen = false;
+      complaintOverlay.classList.remove("visible");
+      syncInertState();
+      if (lastFocusBeforeComplaint && lastFocusBeforeComplaint.isConnected) {
+        lastFocusBeforeComplaint.focus();
+      }
+    }
+
+    openComplaintFromSettingsBtn.addEventListener("click", () => openComplaintModal(openComplaintFromSettingsBtn));
+    openComplaintFromResultBtn.addEventListener("click", () => openComplaintModal(openComplaintFromResultBtn));
+    openComplaintFromFinalBtn.addEventListener("click", () => openComplaintModal(openComplaintFromFinalBtn));
+    complaintCloseBtn.addEventListener("click", closeComplaintModal);
+
+    complaintSubmitBtn.addEventListener("click", () => {
+      complaintText.value = "";
+      complaintFormBody.style.display = "none";
+      complaintReceipt.classList.add("visible");
+      complaintSubmitBtn.style.display = "none";
+      complaintCloseBtn.focus();
+    });
+
     /* --- Flucht-Logik & Schein-Kapitulation --- */
     function handleEscape(e) {
       if (e) e.preventDefault();
-      if (!modalActive || surrendered) return;
+      if (currentScreen !== "modal" || surrendered) return;
 
       const now = performance.now();
       if (now - lastEscapeTime < COOLDOWN_MS) return;
@@ -1551,13 +2010,17 @@
       }
     });
 
-    rejectBtn.addEventListener("touchstart", (e) => {
-      if (!surrendered) {
-        handleEscape(e);
-      }
-    }, { passive: false });
+    rejectBtn.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" || surrendered) return;
+      lastRejectTouchTime = performance.now();
+      handleEscape(e);
+    });
 
     rejectBtn.addEventListener("click", (e) => {
+      if (performance.now() - lastRejectTouchTime < 450) {
+        e.preventDefault();
+        return;
+      }
       if (surrendered) {
         openCaptcha();
       } else {
@@ -1565,9 +2028,9 @@
       }
     });
 
-    /* --- Bewusste Tastaturbedienung: Nachvollziehbarer Focus-Trap pro Dialog --- */
+    /* --- Tastaturbedienung & Fokus-Trap für alle Dialoge --- */
     function getFocusableElements(container, extras = []) {
-      const selector = 'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      const selector = 'button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
       const nodes = [...container.querySelectorAll(selector), ...extras];
       const unique = [];
 
@@ -1582,18 +2045,39 @@
     }
 
     document.addEventListener("keydown", (e) => {
-      if (!modalActive) return;
-
       if (e.key === "Escape") {
-        e.preventDefault();
-        showToast("Escape ist deaktiviert");
-        return;
+        if (complaintOpen) {
+          e.preventDefault();
+          closeComplaintModal();
+          return;
+        }
+        if (currentScreen === "modal") {
+          e.preventDefault();
+          showToast("Escape ist deaktiviert");
+          return;
+        }
       }
 
       if (e.key !== "Tab") return;
 
-      const activeContainer = captchaOpen ? captchaModal : mainModal;
-      const floatingExtras = captchaOpen ? [] : [escaped ? rejectBtn : null, cloneBtn];
+      let activeContainer = null;
+      let floatingExtras = [];
+
+      if (complaintOpen) {
+        activeContainer = complaintModal;
+      } else if (captchaOpen) {
+        activeContainer = captchaModal;
+      } else if (currentScreen === "modal") {
+        activeContainer = mainModal;
+        floatingExtras = [escaped ? rejectBtn : null, cloneBtn];
+      } else if (currentScreen === "result") {
+        activeContainer = resultScreen;
+      } else if (currentScreen === "finalEnd") {
+        activeContainer = finalEndScreen;
+      }
+
+      if (!activeContainer) return;
+
       const focusables = getFocusableElements(activeContainer, floatingExtras);
       if (focusables.length === 0) return;
 
@@ -1653,7 +2137,7 @@
       });
     });
 
-    /* --- 847 eindeutig generierte Fantasie-Partner --- */
+    /* --- 847 eindeutig generierte Fantasie-Partner mit klarer Mengen-Inszenierung --- */
     const nameA = [
       "Elbtal", "Pirnaer", "Sächsische", "Quanten", "Nordsee", "Alpen", "Spree",
       "Hyper", "Meta", "Keks", "Tauben", "Vektor", "Cloud", "Fokus", "Pixel",
@@ -1697,9 +2181,21 @@
 
     shufflePartners();
 
-    function updatePartnerCounter() {
+    function updatePartnerIndicators() {
       const active = TOTAL_PARTNERS - partnerOffCount;
+      const remaining = TOTAL_PARTNERS - renderedPartners;
+      const pct = Math.max(4, Math.round((renderedPartners / TOTAL_PARTNERS) * 100));
+
       partnersCount.textContent = `${active} von ${TOTAL_PARTNERS} aktiv`;
+      partnersLoadedText.textContent = `${renderedPartners} von ${TOTAL_PARTNERS} Partnern geladen`;
+      partnersRemainingText.textContent = remaining > 0 ? `noch ${remaining}` : "alle geladen";
+      partnersScaleFill.style.width = `${pct}%`;
+
+      if (remaining > 0) {
+        partnersFooterHint.textContent = `Weiter scrollen für die verbleibenden ${remaining} Partner …`;
+      } else {
+        partnersFooterHint.textContent = "Alle 847 Partner angezeigt. Kein „Alle abwählen“ verfügbar.";
+      }
     }
 
     function appendPartners(batchSize) {
@@ -1736,13 +2232,14 @@
 
       partnersScroll.appendChild(frag);
       renderedPartners = target;
+      updatePartnerIndicators();
     }
 
     openPartnersBtn.addEventListener("click", () => {
       if (renderedPartners === 0) appendPartners(40);
       mainSettingsView.style.display = "none";
       partnersPanel.classList.add("open");
-      updatePartnerCounter();
+      updatePartnerIndicators();
       closePartnersBtn.focus();
     });
 
@@ -1764,7 +2261,7 @@
       if (!input.checked) {
         switchFights++;
         partnerOffCount++;
-        updatePartnerCounter();
+        updatePartnerIndicators();
 
         if (partnerOffCount >= PARTNER_RESET_THRESHOLD) {
           clearTimeout(partnerResetTimer);
@@ -1774,7 +2271,7 @@
               box.checked = true;
             });
             partnerOffCount = 0;
-            updatePartnerCounter();
+            updatePartnerIndicators();
             partnersScroll.scrollTo({ top: 0, behavior: "smooth" });
             partnerResetNote.textContent = "Sitzung aus Sicherheitsgründen zurückgesetzt.";
             partnerResetNote.classList.add("visible");
@@ -1786,7 +2283,7 @@
           clearTimeout(partnerResetTimer);
           partnerResetTimer = null;
         }
-        updatePartnerCounter();
+        updatePartnerIndicators();
       }
     });
 
@@ -1801,15 +2298,68 @@
       return `${mins} Min. ${secs} Sek.`;
     }
 
+    function clearSyncTimers() {
+      syncTimers.forEach((id) => clearTimeout(id));
+      syncTimers = [];
+    }
+
+    /* --- Sinnlose Fortschrittsanzeige (12 % -> 37 % -> 89 % -> 99 % -> 99 % -> 99 %) --- */
+    function runUselessProgress(onComplete) {
+      clearSyncTimers();
+
+      syncSpinner.style.display = "block";
+      syncDoneIcon.classList.remove("visible");
+      syncBarFill.classList.remove("done");
+      syncTitle.textContent = "Synchronisiere Ihre Einwilligung mit 847 Partnern.";
+      syncBarFill.style.width = "0%";
+      syncProgressBar.setAttribute("aria-valuenow", "0");
+      syncPercent.textContent = "0 %";
+      syncDetail.textContent = "Verbinde mit Brieftauben-Hub Pirna …";
+
+      const steps = [
+        { delay: 180,  pct: 12, text: "Übermittle Einwilligung an 102 Partner …" },
+        { delay: 480,  pct: 37, text: "Synchronisiere 313 Partner-Profile …" },
+        { delay: 820,  pct: 89, text: "Abgleich mit 754 Partnern läuft …" },
+        { delay: 1180, pct: 99, text: "Warte auf Partner #847 …" },
+        { delay: 1680, pct: 99, text: "Prüfe berechtigtes Interesse (Nachlauf) …" },
+        { delay: 2220, pct: 99, text: "Archiviere in dreifacher Ausfertigung …" }
+      ];
+
+      steps.forEach((step) => {
+        syncTimers.push(setTimeout(() => {
+          syncBarFill.style.width = `${step.pct}%`;
+          syncProgressBar.setAttribute("aria-valuenow", String(step.pct));
+          syncPercent.textContent = `${step.pct} %`;
+          syncDetail.textContent = step.text;
+        }, step.delay));
+      });
+
+      // Abschluss-Zustand vor den Statistiken
+      syncTimers.push(setTimeout(() => {
+        syncSpinner.style.display = "none";
+        syncDoneIcon.classList.add("visible");
+        syncBarFill.style.width = "100%";
+        syncBarFill.classList.add("done");
+        syncProgressBar.setAttribute("aria-valuenow", "100");
+        syncPercent.textContent = "100 %";
+        syncTitle.textContent = "Einwilligung erfolgreich archiviert.";
+        syncDetail.textContent = "Alle 847 Partner wurden informiert.";
+      }, 2720));
+
+      syncTimers.push(setTimeout(onComplete, 3420));
+    }
+
     /* --- Akzeptieren & Kapitulations-Statistik --- */
     function completeAccept(viaClone = false) {
-      if (!modalActive) return;
-      modalActive = false;
+      if (currentScreen !== "modal") return;
+      currentScreen = "result";
       fellForClone = viaClone;
 
       const elapsedMs = performance.now() - startTime;
 
       closeCaptcha(false);
+      if (complaintOpen) closeComplaintModal();
+
       rejectBtn.remove();
       if (cloneBtn) {
         cloneBtn.remove();
@@ -1820,9 +2370,12 @@
       loadingState.style.display = "block";
       finalState.style.display = "none";
       resultScreen.classList.add("visible");
+      syncInertState();
 
-      clearTimeout(resultTimer);
-      resultTimer = setTimeout(() => {
+      // Fokus sauber vom geschlossenen Hauptdialog auf den Ergebnisbereich überführen
+      resultScreen.focus();
+
+      runUselessProgress(() => {
         loadingState.style.display = "none";
         finalState.style.display = "block";
 
@@ -1862,20 +2415,32 @@
           statsVerdict.textContent = "Widerstand ist dokumentiert und wird ignoriert.";
         }
 
-        revokeBtn.focus();
-      }, 950);
+        resultHeading.focus();
+      });
     }
 
     acceptBtn.addEventListener("click", () => completeAccept(false));
 
-    /* --- „Einstellungen widerrufen“: Zählt Widerruf mit & startet frisch --- */
+    /* --- „Einstellungen widerrufen“: Absurd kommentiert, nach dem 3. Mal endgültig --- */
     revokeBtn.addEventListener("click", () => {
-      clearTimeout(resultTimer);
+      clearSyncTimers();
       clearTimeout(partnerResetTimer);
       clearTimeout(captchaTimer);
       clearTimeout(captchaRefreshTimer);
 
       revokeCount++;
+
+      // Endgültiger Endbildschirm nach dem dritten Widerruf
+      if (revokeCount >= FINAL_REVOKE_LIMIT) {
+        currentScreen = "finalEnd";
+        resultScreen.classList.remove("visible");
+        overlay.style.display = "none";
+        finalEndScreen.classList.add("visible");
+        syncInertState();
+        finalEndTitle.focus();
+        return;
+      }
+
       attempts = 0;
       switchFights = 0;
       partnerOffCount = 0;
@@ -1888,7 +2453,7 @@
       fellForClone = false;
       lastEscapeTime = 0;
       startTime = performance.now();
-      modalActive = true;
+      currentScreen = "modal";
 
       shufflePartners();
       partnersScroll.innerHTML = "";
@@ -1923,12 +2488,19 @@
       document.querySelectorAll(".stubborn-toggle").forEach((box) => {
         box.checked = true;
       });
-      updatePartnerCounter();
+      updatePartnerIndicators();
 
       resultScreen.classList.remove("visible");
       overlay.style.display = "flex";
+      syncInertState();
       acceptBtn.focus();
+
+      showToast(revokeToasts[revokeCount - 1] || "Widerruf vorgemerkt und verworfen.");
     });
+
+    // Initialer Fokus & Inert-Zustand
+    syncInertState();
+    acceptBtn.focus();
   </script>
 </body>
 </html>
