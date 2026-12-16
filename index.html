@@ -13,6 +13,11 @@
     :root {
       color-scheme: light dark;
 
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+
       --bg-page: #ffffff;
       --bg-nav: rgba(251, 251, 253, 0.85);
       --bg-result: #f5f5f7;
@@ -159,7 +164,7 @@
       display: flex;
       flex-direction: column;
       overflow-y: auto;
-      padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+      padding: max(20px, var(--sat)) max(16px, var(--sar)) max(20px, var(--sab)) max(16px, var(--sal));
       z-index: 100;
     }
 
@@ -174,6 +179,11 @@
       box-shadow: var(--shadow-card);
       text-align: center;
       animation: modalIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal:focus,
+    .captcha-modal:focus {
+      outline: none;
     }
 
     @keyframes modalIn {
@@ -367,9 +377,12 @@
 
     .ios-switch input {
       opacity: 0;
-      width: 0;
-      height: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
       position: absolute;
+      inset: 0;
+      cursor: inherit;
     }
 
     .ios-slider {
@@ -377,6 +390,7 @@
       inset: 0;
       background: var(--switch-off);
       border-radius: 980px;
+      pointer-events: none;
       transition: background 0.22s ease;
     }
 
@@ -403,6 +417,11 @@
 
     .ios-switch input:disabled + .ios-slider {
       opacity: 0.42;
+    }
+
+    .ios-switch input:focus-visible + .ios-slider {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
     }
 
     .setting-note {
@@ -480,6 +499,7 @@
       position: fixed;
       width: auto;
       min-width: 118px;
+      max-width: calc(100vw - 32px);
       z-index: 9999;
       background: var(--bg-escaped);
       color: var(--text-primary);
@@ -498,13 +518,11 @@
         border-color 0.14s ease;
     }
 
-    /* Schein-Kapitulation: bleibt ruhig stehen */
     .btn-reject.surrendered {
       touch-action: auto;
       border-color: var(--accent);
     }
 
-    /* Klon verwandelt sich in Akzeptieren-Falle */
     .btn-clone.sprung {
       background: var(--accent);
       color: #ffffff;
@@ -550,7 +568,7 @@
       -webkit-backdrop-filter: blur(18px);
       flex-direction: column;
       overflow-y: auto;
-      padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+      padding: max(20px, var(--sat)) max(16px, var(--sar)) max(20px, var(--sab)) max(16px, var(--sal));
       z-index: 10005;
     }
 
@@ -744,11 +762,11 @@
       color: var(--text-secondary);
     }
 
-    /* Dezente iOS-Toast-Meldung (z. B. für Escape) */
+    /* Dezente iOS-Toast-Meldung */
     .ios-toast {
       position: fixed;
       left: 50%;
-      bottom: max(26px, env(safe-area-inset-bottom));
+      bottom: max(26px, var(--sab));
       transform: translate(-50%, 16px);
       background: var(--toast-bg);
       color: var(--toast-text);
@@ -781,7 +799,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 24px;
+      padding: max(24px, var(--sat)) 24px max(24px, var(--sab));
       overflow-y: auto;
       z-index: 200;
     }
@@ -804,7 +822,7 @@
 
     .result-card-wrap {
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
       margin: auto;
     }
 
@@ -838,9 +856,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       padding: 11px 0;
       font-size: 13.5px;
       border-bottom: 1px solid var(--separator);
+    }
+
+    .stat-row-stack {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+    }
+
+    .stat-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
 
     .stat-row:last-child {
@@ -855,6 +887,13 @@
       font-weight: 600;
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .stat-reason {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-tertiary);
     }
 
     .stats-verdict {
@@ -902,7 +941,7 @@
 
   <!-- Cookie-Banner im Apple-Privacy-Look -->
   <div class="overlay" id="overlay">
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="title">
+    <section class="modal" id="mainModal" role="dialog" aria-modal="true" aria-labelledby="title" tabindex="-1">
       <div class="privacy-icon" aria-hidden="true">
         <svg viewBox="0 0 40 40" width="40" height="40" fill="none">
           <path d="M20 4L7 9.5V19.2C7 27.6 12.5 34.4 20 37C27.5 34.4 33 27.6 33 19.2V9.5L20 4Z" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
@@ -917,7 +956,6 @@
       </p>
 
       <div class="settings-box" id="settingsBox">
-        <!-- Hauptansicht Einstellungen -->
         <div id="mainSettingsView">
           <label class="setting-row disabled">
             <span>
@@ -960,7 +998,6 @@
           </button>
         </div>
 
-        <!-- Untermenü: Endlose Partnerliste -->
         <div class="partners-panel" id="partnersPanel">
           <div class="partners-header">
             <button class="partners-back" id="closePartnersBtn" type="button">‹ Zurück</button>
@@ -985,7 +1022,7 @@
 
   <!-- Unlösbares 3×3-CAPTCHA nach Schein-Kapitulation -->
   <div class="captcha-overlay" id="captchaOverlay">
-    <section class="captcha-modal" id="captchaModal" role="dialog" aria-modal="true" aria-labelledby="captchaTitle">
+    <section class="captcha-modal" id="captchaModal" role="dialog" aria-modal="true" aria-labelledby="captchaTitle" tabindex="-1">
       <div class="captcha-eyebrow">Sicherheitsprüfung</div>
       <h2 class="captcha-title" id="captchaTitle">Wähle alle Felder mit berechtigtem Interesse aus.</h2>
       <p class="captcha-sub">Tippe auf alle zutreffenden Kacheln und bestätige deine Auswahl.</p>
@@ -1004,7 +1041,7 @@
     </section>
   </div>
 
-  <!-- Dezente iOS-Meldung (z. B. bei Escape) -->
+  <!-- Dezente iOS-Meldung -->
   <div class="ios-toast" id="iosToast" role="status" aria-live="polite"></div>
 
   <!-- Ergebnis nach "Akzeptieren" -->
@@ -1054,6 +1091,13 @@
           <span class="stat-label">Klon-Falle ausgelöst</span>
           <span class="stat-value">Ja</span>
         </div>
+        <div class="stat-row stat-row-stack">
+          <div class="stat-row-top">
+            <span class="stat-label">Ignorierte Widerrufsversuche</span>
+            <span class="stat-value" id="statIgnored">0×</span>
+          </div>
+          <div class="stat-reason" id="statIgnoredReason"></div>
+        </div>
       </div>
 
       <div class="stats-verdict" id="statsVerdict"></div>
@@ -1064,6 +1108,7 @@
 
   <script>
     const overlay = document.getElementById("overlay");
+    const mainModal = document.getElementById("mainModal");
     const actionsContainer = document.getElementById("actionsContainer");
     const rejectBtn = document.getElementById("rejectBtn");
     const acceptBtn = document.getElementById("acceptBtn");
@@ -1096,6 +1141,8 @@
     const statCaptchaRow = document.getElementById("statCaptchaRow");
     const statCaptcha = document.getElementById("statCaptcha");
     const statCloneRow = document.getElementById("statCloneRow");
+    const statIgnored = document.getElementById("statIgnored");
+    const statIgnoredReason = document.getElementById("statIgnoredReason");
     const statsVerdict = document.getElementById("statsVerdict");
     const revokeBtn = document.getElementById("revokeBtn");
 
@@ -1110,6 +1157,13 @@
       "Na gut. Ablehnen."
     ];
 
+    const ignoreReasons = [
+      "Begründung: Fehlender Fax-Eingangsstempel nach DIN 5008.",
+      "Begründung: Zustellung per Brieftaube außerhalb der Kernzeit (Di. 10:00–10:15 Uhr).",
+      "Begründung: Aus berechtigtem Desinteresse an Partner #412 delegiert.",
+      "Begründung: Widerspruch im 847-stufigen Freigabeprozess fristgerecht verschollen."
+    ];
+
     const TOTAL_PARTNERS = 847;
     const PARTNER_RESET_THRESHOLD = 4;
     const CLONE_TRIGGER_ATTEMPT = 5;
@@ -1120,6 +1174,7 @@
     let startTime = performance.now();
     let attempts = 0;
     let switchFights = 0;
+    let revokeCount = 0; // Bleibt über Runden hinweg erhalten
     let partnerOffCount = 0;
     let renderedPartners = 0;
     let escaped = false;
@@ -1136,6 +1191,18 @@
     let captchaTimer = null;
     let captchaRefreshTimer = null;
     let modalActive = true;
+    let captchaOpen = false;
+    let lastFocusBeforeCaptcha = null;
+
+    /* --- Sauberer Fisher-Yates-Shuffle --- */
+    function shuffleCopy(list) {
+      const copy = [...list];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
 
     /* --- Toast-Helfer --- */
     function showToast(message) {
@@ -1147,28 +1214,51 @@
       }, 2200);
     }
 
-    /* --- Viewport & Positionierung --- */
-    function getViewport() {
+    /* --- Robuste Viewport- & Safe-Area-Grenzen für Mobile & Desktop --- */
+    function readSafeInset(varName) {
+      const raw = getComputedStyle(document.documentElement).getPropertyValue(varName);
+      return parseFloat(raw) || 0;
+    }
+
+    function getSafeBounds(btn) {
+      const layoutW = document.documentElement.clientWidth || window.innerWidth;
+      const layoutH = document.documentElement.clientHeight || window.innerHeight;
       const vv = window.visualViewport;
-      return {
-        width: vv ? vv.width : window.innerWidth,
-        height: vv ? vv.height : window.innerHeight
-      };
+
+      const visLeft = vv ? vv.offsetLeft : 0;
+      const visTop = vv ? vv.offsetTop : 0;
+      const visRight = vv ? Math.min(layoutW, visLeft + vv.width) : layoutW;
+      const visBottom = vv ? Math.min(layoutH, visTop + vv.height) : layoutH;
+
+      const padLeft = Math.max(PAD, readSafeInset("--sal") + 8);
+      const padRight = Math.max(PAD, readSafeInset("--sar") + 8);
+      const padTop = Math.max(PAD, readSafeInset("--sat") + 8);
+      const padBottom = Math.max(PAD, readSafeInset("--sab") + 8);
+
+      // Zielgröße über unskalierte Maße * Ziel-Scale berechnen (unabhängig von laufenden CSS-Transitions)
+      const scale = parseFloat(btn.dataset.scale || "1");
+      const btnW = btn.offsetWidth * scale;
+      const btnH = btn.offsetHeight * scale;
+
+      const minX = visLeft + padLeft;
+      const minY = visTop + padTop;
+      const maxX = Math.max(minX, visRight - btnW - padRight);
+      const maxY = Math.max(minY, visBottom - btnH - padBottom);
+
+      return { minX, minY, maxX, maxY };
     }
 
     function moveButtonRandomly(btn, originX, originY) {
-      const { width, height } = getViewport();
-      const rect = btn.getBoundingClientRect();
-      const maxX = Math.max(PAD, width - rect.width - PAD);
-      const maxY = Math.max(PAD, height - rect.height - PAD);
+      const { minX, minY, maxX, maxY } = getSafeBounds(btn);
+      const minDist = Math.min(110, Math.hypot(maxX - minX, maxY - minY) * 0.45);
 
-      let nextX = PAD;
-      let nextY = PAD;
+      let nextX = minX;
+      let nextY = minY;
 
-      for (let i = 0; i < 12; i++) {
-        nextX = PAD + Math.random() * (maxX - PAD);
-        nextY = PAD + Math.random() * (maxY - PAD);
-        if (Math.hypot(nextX - originX, nextY - originY) > 100) break;
+      for (let i = 0; i < 14; i++) {
+        nextX = minX + Math.random() * (maxX - minX);
+        nextY = minY + Math.random() * (maxY - minY);
+        if (Math.hypot(nextX - originX, nextY - originY) >= minDist) break;
       }
 
       btn.style.left = `${Math.round(nextX)}px`;
@@ -1177,13 +1267,14 @@
 
     function clampElementToViewport(btn) {
       if (!btn || !btn.isConnected) return;
-      const { width, height } = getViewport();
-      const rect = btn.getBoundingClientRect();
-      const maxX = Math.max(PAD, width - rect.width - PAD);
-      const maxY = Math.max(PAD, height - rect.height - PAD);
+      const { minX, minY, maxX, maxY } = getSafeBounds(btn);
+      const currentX = parseFloat(btn.style.left);
+      const currentY = parseFloat(btn.style.top);
+      const baseX = Number.isFinite(currentX) ? currentX : btn.getBoundingClientRect().left;
+      const baseY = Number.isFinite(currentY) ? currentY : btn.getBoundingClientRect().top;
 
-      const clampedX = Math.min(Math.max(PAD, rect.left), maxX);
-      const clampedY = Math.min(Math.max(PAD, rect.top), maxY);
+      const clampedX = Math.min(Math.max(minX, baseX), maxX);
+      const clampedY = Math.min(Math.max(minY, baseY), maxY);
 
       btn.style.left = `${Math.round(clampedX)}px`;
       btn.style.top = `${Math.round(clampedY)}px`;
@@ -1191,12 +1282,9 @@
 
     /* --- Wachsender Akzeptieren- & schrumpfender Ablehnen-Button --- */
     function applyButtonScaling() {
-      if (surrendered) {
-        rejectBtn.style.transform = "scale(0.96)";
-      } else {
-        const rejectScale = Math.max(0.62, 1 - attempts * 0.045);
-        rejectBtn.style.transform = `scale(${rejectScale.toFixed(3)})`;
-      }
+      const rejectScale = surrendered ? 0.96 : Math.max(0.62, 1 - attempts * 0.045);
+      rejectBtn.dataset.scale = rejectScale.toFixed(3);
+      rejectBtn.style.transform = `scale(${rejectScale.toFixed(3)})`;
 
       const capped = Math.min(attempts, 12);
       const fontSize = 15 + capped * 0.85;
@@ -1219,11 +1307,13 @@
       btn.type = "button";
       btn.className = "btn-clone";
       btn.textContent = labelText;
+      btn.dataset.scale = scaleVal.toFixed(3);
       btn.style.left = `${Math.round(left)}px`;
       btn.style.top = `${Math.round(top)}px`;
       btn.style.transform = `scale(${scaleVal.toFixed(3)})`;
       document.body.appendChild(btn);
       cloneBtn = btn;
+      clampElementToViewport(btn);
 
       let sprung = false;
 
@@ -1232,6 +1322,7 @@
         sprung = true;
         btn.textContent = "Alle akzeptieren";
         btn.classList.add("sprung");
+        btn.dataset.scale = "1";
         btn.style.transform = "scale(1)";
         clampElementToViewport(btn);
       }
@@ -1255,10 +1346,6 @@
       btn.addEventListener("click", () => {
         if (!sprung) springTrap();
         completeAccept(true);
-      });
-
-      btn.addEventListener("focus", () => {
-        if (modalActive) acceptBtn.focus();
       });
     }
 
@@ -1327,10 +1414,10 @@
     ];
 
     function renderCaptchaGrid() {
-      const shuffled = [...captchaPool].sort(() => Math.random() - 0.5).slice(0, 9);
+      const selection = shuffleCopy(captchaPool).slice(0, 9);
       captchaGrid.innerHTML = "";
 
-      shuffled.forEach((item) => {
+      selection.forEach((item) => {
         const tile = document.createElement("button");
         tile.type = "button";
         tile.className = "captcha-tile";
@@ -1357,6 +1444,8 @@
         countedSurrenderClick = true;
         attempts++;
       }
+      lastFocusBeforeCaptcha = document.activeElement;
+      captchaOpen = true;
       captchaError.textContent = "";
       captchaError.classList.remove("visible");
       captchaVerifyBtn.disabled = false;
@@ -1364,13 +1453,24 @@
       captchaBusy = false;
       renderCaptchaGrid();
       captchaOverlay.classList.add("visible");
+
+      const firstTile = captchaGrid.querySelector(".captcha-tile");
+      (firstTile || captchaModal).focus();
     }
 
-    function closeCaptcha() {
+    function closeCaptcha(restoreFocus = true) {
       clearTimeout(captchaTimer);
       clearTimeout(captchaRefreshTimer);
       captchaBusy = false;
+      captchaOpen = false;
       captchaOverlay.classList.remove("visible");
+
+      if (restoreFocus && modalActive) {
+        const target = (lastFocusBeforeCaptcha && lastFocusBeforeCaptcha.isConnected)
+          ? lastFocusBeforeCaptcha
+          : rejectBtn;
+        target.focus();
+      }
     }
 
     captchaVerifyBtn.addEventListener("click", () => {
@@ -1395,13 +1495,15 @@
           captchaVerifyBtn.disabled = false;
           captchaVerifyBtn.textContent = "Bestätigen";
           captchaBusy = false;
+          const firstTile = captchaGrid.querySelector(".captcha-tile");
+          if (captchaOpen && firstTile) firstTile.focus();
         }, 420);
       }, 360);
     });
 
-    captchaCancelBtn.addEventListener("click", closeCaptcha);
+    captchaCancelBtn.addEventListener("click", () => closeCaptcha(true));
     captchaAcceptBtn.addEventListener("click", () => {
-      closeCaptcha();
+      closeCaptcha(false);
       completeAccept(false);
     });
 
@@ -1463,29 +1565,64 @@
       }
     });
 
-    /* --- Tastatur-Sabotage (Tab & Esc) --- */
-    rejectBtn.addEventListener("focus", () => {
-      if (modalActive && !surrendered) {
-        acceptBtn.focus();
+    /* --- Bewusste Tastaturbedienung: Nachvollziehbarer Focus-Trap pro Dialog --- */
+    function getFocusableElements(container, extras = []) {
+      const selector = 'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      const nodes = [...container.querySelectorAll(selector), ...extras];
+      const unique = [];
+
+      for (const el of nodes) {
+        if (!el || !el.isConnected || el.disabled || unique.includes(el)) continue;
+        if (el.getClientRects().length === 0) continue;
+        const style = getComputedStyle(el);
+        if (style.visibility === "hidden" || style.display === "none") continue;
+        unique.push(el);
       }
-    });
+      return unique;
+    }
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && modalActive) {
+      if (!modalActive) return;
+
+      if (e.key === "Escape") {
         e.preventDefault();
         showToast("Escape ist deaktiviert");
+        return;
+      }
+
+      if (e.key !== "Tab") return;
+
+      const activeContainer = captchaOpen ? captchaModal : mainModal;
+      const floatingExtras = captchaOpen ? [] : [escaped ? rejectBtn : null, cloneBtn];
+      const focusables = getFocusableElements(activeContainer, floatingExtras);
+      if (focusables.length === 0) return;
+
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const currentIndex = focusables.indexOf(document.activeElement);
+
+      if (e.shiftKey) {
+        if (currentIndex <= 0) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (currentIndex === -1 || currentIndex === focusables.length - 1) {
+        e.preventDefault();
+        first.focus();
       }
     });
 
-    /* --- Resize: Buttons im Viewport halten, Zähler nicht verändern --- */
-    function handleViewportResize() {
+    /* --- Resize / Orientation / Mobile VisualViewport --- */
+    function handleViewportChange() {
       if (escaped) clampElementToViewport(rejectBtn);
       if (cloneBtn) clampElementToViewport(cloneBtn);
     }
 
-    window.addEventListener("resize", handleViewportResize);
+    window.addEventListener("resize", handleViewportChange);
+    window.addEventListener("orientationchange", () => setTimeout(handleViewportChange, 120));
     if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", handleViewportResize);
+      window.visualViewport.addEventListener("resize", handleViewportChange);
+      window.visualViewport.addEventListener("scroll", handleViewportChange);
     }
 
     /* --- Einstellungen-Akkordeon --- */
@@ -1516,7 +1653,7 @@
       });
     });
 
-    /* --- 847 garantiert eindeutige, zufällig angeordnete Fantasie-Partner --- */
+    /* --- 847 eindeutig generierte Fantasie-Partner --- */
     const nameA = [
       "Elbtal", "Pirnaer", "Sächsische", "Quanten", "Nordsee", "Alpen", "Spree",
       "Hyper", "Meta", "Keks", "Tauben", "Vektor", "Cloud", "Fokus", "Pixel",
@@ -1542,7 +1679,6 @@
       const total = nameA.length * nameB.length * nameC.length; // 3.726 eindeutige Kombinationen
       const pool = Array.from({ length: total }, (_, idx) => idx);
 
-      // Partieller Fisher-Yates-Shuffle: zieht exakt 847 eindeutige Kombinationen ohne Wiederholung
       for (let i = 0; i < TOTAL_PARTNERS; i++) {
         const j = i + Math.floor(Math.random() * (total - i));
         [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -1607,11 +1743,13 @@
       mainSettingsView.style.display = "none";
       partnersPanel.classList.add("open");
       updatePartnerCounter();
+      closePartnersBtn.focus();
     });
 
     closePartnersBtn.addEventListener("click", () => {
       partnersPanel.classList.remove("open");
       mainSettingsView.style.display = "block";
+      openPartnersBtn.focus();
     });
 
     partnersScroll.addEventListener("scroll", () => {
@@ -1631,6 +1769,7 @@
         if (partnerOffCount >= PARTNER_RESET_THRESHOLD) {
           clearTimeout(partnerResetTimer);
           partnerResetTimer = setTimeout(() => {
+            if (partnerOffCount < PARTNER_RESET_THRESHOLD) return;
             partnersScroll.querySelectorAll(".partner-toggle").forEach((box) => {
               box.checked = true;
             });
@@ -1643,6 +1782,10 @@
         }
       } else {
         partnerOffCount = Math.max(0, partnerOffCount - 1);
+        if (partnerOffCount < PARTNER_RESET_THRESHOLD) {
+          clearTimeout(partnerResetTimer);
+          partnerResetTimer = null;
+        }
         updatePartnerCounter();
       }
     });
@@ -1666,7 +1809,7 @@
 
       const elapsedMs = performance.now() - startTime;
 
-      closeCaptcha();
+      closeCaptcha(false);
       rejectBtn.remove();
       if (cloneBtn) {
         cloneBtn.remove();
@@ -1683,9 +1826,20 @@
         loadingState.style.display = "none";
         finalState.style.display = "block";
 
+        const ignoredTotal = attempts + switchFights + captchaFails + revokeCount;
+
         statDuration.textContent = formatDuration(elapsedMs);
         statAttempts.textContent = `${attempts}×`;
         statSwitches.textContent = `${switchFights}×`;
+        statIgnored.textContent = `${ignoredTotal}×`;
+
+        if (revokeCount > 0) {
+          statIgnoredReason.textContent = `Begründung: Bereits ${revokeCount}× widerrufen – jeder Widerruf verlängert die Einwilligung automatisch um weitere 847 Partner.`;
+        } else if (ignoredTotal === 0) {
+          statIgnoredReason.textContent = "Kein Widerspruch erkannt – stillschweigende Zustimmung vorsorglich in dreifacher Ausfertigung archiviert.";
+        } else {
+          statIgnoredReason.textContent = ignoreReasons[ignoredTotal % ignoreReasons.length];
+        }
 
         if (captchaFails > 0) {
           statCaptchaRow.style.display = "flex";
@@ -1696,7 +1850,7 @@
 
         statCloneRow.style.display = fellForClone ? "flex" : "none";
 
-        if (attempts === 0 && switchFights === 0) {
+        if (attempts === 0 && switchFights === 0 && revokeCount === 0) {
           statsVerdict.textContent = "Direkt kapituliert. Respekt.";
         } else if (captchaFails > 0) {
           statsVerdict.textContent = "Niemand weiß, was berechtigtes Interesse ist.";
@@ -1707,18 +1861,21 @@
         } else {
           statsVerdict.textContent = "Widerstand ist dokumentiert und wird ignoriert.";
         }
+
+        revokeBtn.focus();
       }, 950);
     }
 
     acceptBtn.addEventListener("click", () => completeAccept(false));
 
-    /* --- „Einstellungen widerrufen“: Alles sauber von vorn starten --- */
+    /* --- „Einstellungen widerrufen“: Zählt Widerruf mit & startet frisch --- */
     revokeBtn.addEventListener("click", () => {
       clearTimeout(resultTimer);
       clearTimeout(partnerResetTimer);
       clearTimeout(captchaTimer);
       clearTimeout(captchaRefreshTimer);
 
+      revokeCount++;
       attempts = 0;
       switchFights = 0;
       partnerOffCount = 0;
@@ -1733,31 +1890,27 @@
       startTime = performance.now();
       modalActive = true;
 
-      // Partnerliste für die neue Runde komplett frisch & eindeutig mischen
       shufflePartners();
       partnersScroll.innerHTML = "";
       partnersScroll.scrollTop = 0;
 
-      // CAPTCHA zurücksetzen
-      closeCaptcha();
+      closeCaptcha(false);
       captchaError.textContent = "";
       captchaError.classList.remove("visible");
 
-      // Ablehnen-Button sauber zurücksetzen und wieder ins Modal hängen
       rejectBtn.classList.remove("escaped", "surrendered");
       rejectBtn.textContent = labels[0];
+      rejectBtn.dataset.scale = "1";
       rejectBtn.style.left = "";
       rejectBtn.style.top = "";
       rejectBtn.style.transform = "";
       actionsContainer.appendChild(rejectBtn);
 
-      // Akzeptieren-Button auf Normalgröße zurücksetzen
       acceptBtn.style.fontSize = "";
       acceptBtn.style.paddingTop = "";
       acceptBtn.style.paddingBottom = "";
       acceptBtn.style.boxShadow = "";
 
-      // Einstellungen zurücksetzen
       settingsBox.classList.remove("open");
       settingsToggle.setAttribute("aria-expanded", "false");
       partnersPanel.classList.remove("open");
@@ -1772,9 +1925,9 @@
       });
       updatePartnerCounter();
 
-      // Endbildschirm schließen & Modal neu zeigen
       resultScreen.classList.remove("visible");
       overlay.style.display = "flex";
+      acceptBtn.focus();
     });
   </script>
 </body>
