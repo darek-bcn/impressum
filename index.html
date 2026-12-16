@@ -948,7 +948,6 @@
       line-height: 1.35;
     }
 
-    /* Klassische 16px-eingerückte iOS-Trennlinie */
     .ios-list-row + .ios-list-row::before {
       content: "";
       position: absolute;
@@ -1501,7 +1500,6 @@
       </header>
 
       <div class="ios-sheet-body">
-        <!-- Formularansicht (iOS Inset Grouped List) -->
         <div id="complaintFormBody">
           <div class="ios-section">
             <h3 class="ios-section-header">Vorgangsdaten</h3>
@@ -1551,7 +1549,6 @@
           </div>
         </div>
 
-        <!-- Saubere Apple-Bestätigungsansicht nach dem Absenden -->
         <div class="ios-sheet-confirm" id="complaintReceipt" role="status" aria-live="polite">
           <div class="sheet-done-badge" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1845,7 +1842,7 @@
       captchaOverlay.inert = !captchaOpen;
       complaintOverlay.inert = !complaintOpen;
 
-      if (escaped && rejectBtn.isConnected) {
+      if (rejectBtn.isConnected) {
         rejectBtn.inert = subOpen || currentScreen !== "modal";
       }
       if (cloneBtn && cloneBtn.isConnected) {
@@ -1955,7 +1952,7 @@
 
       let sprung = false;
       let acceptedViaClone = false;
-      let lastTouchPointerTime = 0;
+      let lastTouchTime = 0;
 
       function springTrap() {
         if (sprung) return;
@@ -1973,14 +1970,9 @@
         completeAccept(true);
       }
 
-      btn.addEventListener("pointerenter", (e) => {
-        if (e.pointerType === "mouse") springTrap();
-      });
-
-      btn.addEventListener("pointerdown", (e) => {
-        if (e.pointerType === "mouse") return;
+      function handleTouchTap(e) {
         e.preventDefault();
-        lastTouchPointerTime = performance.now();
+        lastTouchTime = performance.now();
 
         if (!sprung) {
           springTrap();
@@ -1988,10 +1980,21 @@
         } else {
           triggerCloneAccept();
         }
+      }
+
+      btn.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "mouse") springTrap();
+      });
+
+      btn.addEventListener("touchstart", handleTouchTap, { passive: false });
+
+      btn.addEventListener("pointerdown", (e) => {
+        if (e.pointerType !== "pen") return;
+        handleTouchTap(e);
       });
 
       btn.addEventListener("click", (e) => {
-        if (performance.now() - lastTouchPointerTime < 500) {
+        if (performance.now() - lastTouchTime < 500) {
           e.preventDefault();
           return;
         }
@@ -2232,8 +2235,16 @@
       }
     });
 
+    // Touch: verhindert zuverlässig den nachlaufenden Ghost-Click auf "Alle akzeptieren"
+    rejectBtn.addEventListener("touchstart", (e) => {
+      if (surrendered) return;
+      lastRejectTouchTime = performance.now();
+      handleEscape(e);
+    }, { passive: false });
+
+    // Stift-Eingabe (Apple Pencil etc.)
     rejectBtn.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse" || surrendered) return;
+      if (e.pointerType !== "pen" || surrendered) return;
       lastRejectTouchTime = performance.now();
       handleEscape(e);
     });
@@ -2638,7 +2649,14 @@
       });
     }
 
-    acceptBtn.addEventListener("click", () => completeAccept(false));
+    acceptBtn.addEventListener("click", (e) => {
+      // Verhindert durchschlagende Ghost-Clicks unmittelbar nach einer Touch-Flucht
+      if (performance.now() - lastRejectTouchTime < 450) {
+        e.preventDefault();
+        return;
+      }
+      completeAccept(false);
+    });
 
     /* --- „Einstellungen widerrufen“: Absurd kommentiert, nach dem 3. Mal endgültig --- */
     revokeBtn.addEventListener("click", () => {
@@ -2670,6 +2688,7 @@
       captchaBusy = false;
       fellForClone = false;
       lastEscapeTime = 0;
+      lastRejectTouchTime = 0;
       startTime = performance.now();
       currentScreen = "modal";
 
@@ -2682,6 +2701,7 @@
       captchaError.classList.remove("visible");
 
       rejectBtn.classList.remove("escaped", "surrendered");
+      rejectBtn.inert = false;
       rejectBtn.textContent = labels[0];
       rejectBtn.dataset.scale = "1";
       rejectBtn.style.left = "";
